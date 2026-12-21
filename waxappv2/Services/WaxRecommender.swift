@@ -497,9 +497,12 @@ public nonisolated enum WaxRecommender {
   // MARK: Copy
 
   private static func temperatureDetail(for temperature: Int, in range: TempRangeC) -> String {
+    let display = TemperatureDisplay()
+    let minStr = display.string(fromCelsius: range.min)
+    let maxStr = display.string(fromCelsius: range.max)
     if range.contains(temperature) {
-      return String(localized: "Factor_Temp_InRange \(range.min) \(range.max)")
+      return String(localized: "Factor_Temp_InRange \(minStr) \(maxStr)")
     }
-    return String(localized: "Factor_Temp_OutOfRange \(range.min) \(range.max)")
+    return String(localized: "Factor_Temp_OutOfRange \(minStr) \(maxStr)")
   }
 }

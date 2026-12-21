@@ -5,7 +5,7 @@ GetGrip läser tio dagars väder för precis där du åker, räknar ut vad snön
 HÅRDVALLA, KLISTER OCH GLID
 Ett tryck växlar mellan fäste och glid. Varje rekommendation ger dig ett tydligt förstaval, de andra vallorna som också täcker temperaturen, och underlaget du ska lägga först – grundklister under klister, grundvalla under fästvalla på grov snö, grundvallning under glid på slitande eller mycket kall snö.
 
-TAR HENSYN TILL LOKALA FÖRHÅLLANDEN
+TAR HÄNSYN TILL LOKALA FÖRHÅLLANDEN
 Nysnö, töväder, regn på snö, hård återfrysning över natten: varje tillstånd ger olika snö och kräver olika valla. GetGrip följer snöfall, regn, tövädercykler, temperaturutveckling och luftfuktighet för att skilja nysnö från finkornig från återfrusen skare. För glid väljer du mellan nysnö, finkornig, grov och blöt snö – skillnaderna som faktiskt ändrar glidvallan.
 
 VALLAN DU HAR

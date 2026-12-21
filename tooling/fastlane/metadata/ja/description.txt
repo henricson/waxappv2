@@ -30,5 +30,5 @@ Swix（Vシリーズ、VPシリーズ、ユニバーサル、KX、Neroクリス�
 
 GetGripはSwixおよびRodeとは一切提携していません。
 
-Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Privacy Policy: https://www.squarewave.no/apps/getgrip/privacy
+利用規約（EULA）： https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+プライバシーポリシー： https://www.squarewave.no/apps/getgrip/privacy

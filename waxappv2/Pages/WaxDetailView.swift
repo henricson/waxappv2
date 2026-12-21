@@ -300,11 +300,13 @@ private struct RangeRow: View {
   let marker: Double?
   /// Today's snow type, which gets a "Current" badge.
   let isCurrent: Bool
+  @AppStorage(TemperaturePreference.defaultsKey) private var temperatureUnitRaw: String = ""
 
   private var rangeText: String {
     guard let first = ranges.first else { return "–" }
     let lo = ranges.reduce(first.min) { min($0, $1.min) }
     let hi = ranges.reduce(first.max) { max($0, $1.max) }
+    _ = temperatureUnitRaw
     return Gantt.rangeText(TempRangeC(lo, hi))
   }
 

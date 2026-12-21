@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture raw App Store screenshots from a booted simulator.
 
-    tooling/scripts/store-shots.py <simulator-udid> <iphone|ipad|duo-unfolded|duo-folded> [locale ...]
+    tooling/scripts/store-shots.py <simulator-udid> <iphone|ipad|duo-unfolded|duo-folded> [--scenes=s1,s2] [locale ...]
 
 For every slide in tooling/Marketing/captions/captions.json and every store
 locale, launches GetGrip in demo mode with the slide's launch arguments and
@@ -55,7 +55,8 @@ DISPLAY_FOR_DEVICE = {
     "duo-unfolded": "primary-1",
 }
 
-SETTLE_SECONDS = 4.2
+SETTLE_SECONDS = 5.5
+MAP_SETTLE_SECONDS = 8.0
 
 
 def simctl(*args, check=True):
@@ -66,12 +67,22 @@ def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     udid, device = sys.argv[1], sys.argv[2]
-    locales = sys.argv[3:] or list(LOCALES)
+    rest = sys.argv[3:]
+    scene_filter = None
+    locales = []
+    for arg in rest:
+        if arg.startswith("--scenes="):
+            scene_filter = set(arg.split("=", 1)[1].split(","))
+        else:
+            locales.append(arg)
+    locales = locales or list(LOCALES)
     data = json.loads(CAPTIONS.read_text())
     slides = data["slides"]
     if device in DUO_SCENES_BY_DEVICE:
         allowed = DUO_SCENES_BY_DEVICE[device]
         slides = [s for s in slides if s["scene"] in allowed]
+    if scene_filter is not None:
+        slides = [s for s in slides if s["scene"] in scene_filter]
     places = data.get("places", {})
     display = DISPLAY_FOR_DEVICE.get(device)
 
@@ -97,7 +108,8 @@ def main():
 
             simctl("terminate", udid, BUNDLE_ID, check=False)
             simctl("launch", udid, BUNDLE_ID, *args)
-            time.sleep(SETTLE_SECONDS)
+            wait_s = MAP_SETTLE_SECONDS if slide["scene"] == "06-map" else SETTLE_SECONDS
+            time.sleep(wait_s)
 
             target = out_dir / f"{slide['scene']}.png"
             io_args = ["io", udid, "screenshot"]

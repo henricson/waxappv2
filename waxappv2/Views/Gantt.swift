@@ -173,6 +173,7 @@ private enum GanttLayout {
 /// recommends for, one detent per degree.
 struct Gantt: View {
   @Environment(RecommendationStore.self) private var recStore
+  @AppStorage(TemperaturePreference.defaultsKey) private var temperatureUnitRaw: String = ""
 
   let selectedWaxes: [WaxProduct]
   /// Called when a bar is tapped, to show that wax's details.
@@ -302,7 +303,11 @@ struct Gantt: View {
     }
     .accessibilityElement()
     .accessibilityLabel("Temperature")
-    .accessibilityValue(TemperatureDisplay().string(fromCelsius: temperature))
+    .accessibilityValue(
+      TemperatureDisplay(
+        unit: TemperatureUnit(rawValue: temperatureUnitRaw) ?? TemperaturePreference.currentUnit()
+      ).string(fromCelsius: temperature)
+    )
     .accessibilityHint("Swipe up or down to change the temperature")
     .accessibilityAdjustableAction { direction in
       switch direction {
@@ -434,8 +439,12 @@ struct Gantt: View {
 /// they pass under the lens, which shows them magnified instead.
 private struct GanttAxis: View {
   let liveTemperature: Double
+  @AppStorage(TemperaturePreference.defaultsKey) private var temperatureUnitRaw: String = ""
 
-  private var display: TemperatureDisplay { TemperatureDisplay() }
+  private var display: TemperatureDisplay {
+    TemperatureDisplay(
+      unit: TemperatureUnit(rawValue: temperatureUnitRaw) ?? TemperaturePreference.currentUnit())
+  }
 
   /// Label every degree in Celsius, every other one in Fahrenheit — 1 °C is
   /// 1.8 °F, so labelling them all would collide.

@@ -9,7 +9,7 @@ ACCOUNTS FOR LOCAL CONDITIONS
 Fresh snow, a thaw, rain on snow, a hard refreeze overnight: each leaves the snowpack in a different state and wants a different wax. GetGrip tracks snowfall, rain, thaw-freeze cycles, temperature trends and humidity to tell new snow from fine-grained from a refrozen crust. For glide you choose between new, fine-grained, coarse and wet snow — the distinctions that actually change a glide wax.
 
 THE WAX YOU HAVE
-Tick the lines you own — Swix V, VP, universal, KX and Nero klister, Performance Speed, High Speed, Top Speed, base prep, and Rode hard wax and klister — and GetGrip only suggests something you can reach for. A kit that's easy to buy where you live is ticked for you from the start; tap Skip and you're ready.
+Select the lines you own — Swix V, VP, universal, KX and Nero klister, Performance Speed, High Speed, Top Speed, base prep, and Rode hard wax and klister — and GetGrip only suggests something you can reach for. A kit that's easy to buy where you live is pre-selected for you from the start; tap Skip and you're ready.
 
 SCRUB THE TEMPERATURE
 Drag the chart under the glass loupe to see how the choice changes degree by degree, with a gentle tick for every degree. Tap any wax to see its full temperature range per snow type and how to apply it.

@@ -14,6 +14,7 @@ struct ContentView: View {
   @Environment(RecommendationStore.self) private var recStore
   @Environment(WeatherStore.self) private var weatherStore
   @Environment(\.scenePhase) private var scenePhase
+  @AppStorage(TemperaturePreference.defaultsKey) private var temperatureUnitRaw: String = ""
 
   @State private var showTrialWarning = false
   /// The wax whose detail sheet is showing, if any. Held here so a widget's
@@ -115,6 +116,7 @@ struct ContentView: View {
       "\(storeManager.isInitialized)-\(storeManager.hasAccess)",
       locStore.location.map { "\($0.lat),\($0.lon),\($0.placeName ?? "")" } ?? "",
       recStore.activeDomain.rawValue,
+      temperatureUnitRaw,
       "\(weatherStore.hasLoadedWeather)-\(weatherStore.weatherDataPoints.last?.end.timeIntervalSince1970 ?? 0)",
     ]
   }

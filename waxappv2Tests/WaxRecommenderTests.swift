@@ -346,22 +346,50 @@ struct WaxCatalogTests {
     #expect(products.count < WaxCatalog.all.count)
   }
 
-  @Test("Every regional kit is Swix-based, covers both domains and avoids pro lines")
+  @Test("Every regional kit is Swix-based, covers all 9 snow types & both domains, and avoids pro lines")
   func regionalKits() {
-    let regions: [RegionalWaxKit.Region] = [.norway, .sweden, .finland, .iceland, .italy, .international]
-    for region in regions {
+    for region in RegionalWaxKit.Region.allCases {
       let ids = RegionalWaxKit.seriesIDs(for: region)
       let series = WaxCatalog.series.filter { ids.contains($0.id) }
       #expect(series.count == ids.count, "\(region) names an unknown series")
       #expect(series.contains { $0.domain == .grip && $0.brand == .swix })
       #expect(series.contains { $0.domain == .glide })
       #expect(series.allSatisfy { !$0.isAdvanced }, "\(region) turns on a pro line")
+
+      let products = WaxCatalog.all.filter { ids.contains($0.seriesID) && !$0.kind.isPreparation }
+      for snowType in SnowType.allCases {
+        let covers = products.contains { !$0.ranges(for: snowType).isEmpty }
+        #expect(covers, "\(region) has no wax covering \(snowType)")
+      }
     }
     #expect(RegionalWaxKit.seriesIDs(for: .norway).contains("rode.P"))
     #expect(RegionalWaxKit.seriesIDs(for: .italy).contains("rode.P"))
     #expect(RegionalWaxKit.Region(regionCode: "no") == .norway)
     #expect(RegionalWaxKit.Region(regionCode: "IT") == .italy)
+    #expect(RegionalWaxKit.Region(regionCode: "DE") == .germany)
+    #expect(RegionalWaxKit.Region(regionCode: "CZ") == .czechia)
+    #expect(RegionalWaxKit.Region(regionCode: "CA") == .canada)
+    #expect(RegionalWaxKit.Region(regionCode: "JP") == .japan)
     #expect(RegionalWaxKit.Region(regionCode: "US") == .international)
+  }
+
+  @Test("Regional temperature unit defaults match device locale")
+  func regionalTemperatureUnits() {
+    #expect(TemperaturePreference.systemDefaultUnit(for: Locale(identifier: "en_US")) == .fahrenheit)
+    #expect(TemperaturePreference.systemDefaultUnit(for: Locale(identifier: "en_CA")) == .celsius)
+    #expect(TemperaturePreference.systemDefaultUnit(for: Locale(identifier: "de_DE")) == .celsius)
+    #expect(TemperaturePreference.systemDefaultUnit(for: Locale(identifier: "nb_NO")) == .celsius)
+    #expect(TemperaturePreference.systemDefaultUnit(for: Locale(identifier: "ja_JP")) == .celsius)
+  }
+
+  @Test("German inline snow titles preserve noun capitalisation")
+  func germanInlineSnowTitles() {
+    let de = Locale(identifier: "de_DE")
+    let en = Locale(identifier: "en_US")
+    #expect(SnowType.inlineForm(of: "Neuschnee", locale: de) == "Neuschnee")
+    #expect(SnowType.inlineForm(of: "Feuchter Neuschnee", locale: de) == "feuchter Neuschnee")
+    #expect(SnowType.inlineForm(of: "Gefrorener Firn", locale: de) == "gefrorener Firn")
+    #expect(SnowType.inlineForm(of: "Fine-grained", locale: en) == "fine-grained")
   }
 
   @Test("Every non-preparation product can be recommended somewhere")

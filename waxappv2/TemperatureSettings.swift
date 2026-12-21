@@ -2,7 +2,7 @@ import Foundation
 
 // User-selectable temperature unit for display only.
 // The app's internal source of truth remains Celsius.
-enum TemperatureUnit: String, CaseIterable, Identifiable {
+nonisolated enum TemperatureUnit: String, CaseIterable, Identifiable, Sendable {
   case celsius = "C"
   case fahrenheit = "F"
 
@@ -23,18 +23,23 @@ enum TemperatureUnit: String, CaseIterable, Identifiable {
 
 // Centralized helpers for reading/writing the user's temperature unit preference
 // and converting values for display.
-enum TemperaturePreference {
+nonisolated enum TemperaturePreference {
   static let defaultsKey = "temperatureUnit"
 
-  // Returns the currently selected unit or a sensible default based on device settings.
-  static func currentUnit() -> TemperatureUnit {
+  /// The system-preferred unit for a locale, respecting both the region's
+  /// convention (e.g. °F in the US) and any explicit iOS Settings → Temperature override.
+  static func systemDefaultUnit(for locale: Locale = .current) -> TemperatureUnit {
+    UnitTemperature(forLocale: locale) == .fahrenheit ? .fahrenheit : .celsius
+  }
+
+  // Returns the currently selected unit or the device's regional default.
+  static func currentUnit(locale: Locale = .current) -> TemperatureUnit {
     if let raw = UserDefaults.standard.string(forKey: defaultsKey),
       let unit = TemperatureUnit(rawValue: raw)
     {
       return unit
     }
-    // Default from the device's measurement system.
-    return Locale.current.measurementSystem == .us ? .fahrenheit : .celsius
+    return systemDefaultUnit(for: locale)
   }
 
   static func setUnit(_ unit: TemperatureUnit) {
@@ -61,7 +66,7 @@ enum TemperaturePreference {
 
 /// Centralized formatting for temperatures.
 /// Keep internal values in Celsius and format at the last moment for UI.
-struct TemperatureDisplay {
+nonisolated struct TemperatureDisplay: Sendable {
   let unit: TemperatureUnit
 
   init(unit: TemperatureUnit = TemperaturePreference.currentUnit()) {

@@ -238,6 +238,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
     ranges: [
       .frozenCorn: [TempRangeC(-3, 10)],
       .wetCorn: [TempRangeC(-3, 10)],
+      .veryWetCorn: [TempRangeC(0, 10)],
     ],
     notesKey: "Wax_K22_Notes",
     primaryColor: "#CCCECB", secondaryColor: "#D98C80"

@@ -55,6 +55,7 @@ struct MainView: View {
   @Environment(StoreManager.self) private var storeManager
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @AppStorage(TemperaturePreference.defaultsKey) private var temperatureUnitRaw: String = ""
 
   /// The wax whose detail sheet is showing. Owned by `ContentView`, so a
   /// widget's deep link can open it too.
@@ -472,12 +473,16 @@ extension MainView {
   }
 
   fileprivate var outOfRangeHero: some View {
-    VStack(spacing: 18) {
+    let display = TemperatureDisplay(
+      unit: TemperatureUnit(rawValue: temperatureUnitRaw) ?? TemperaturePreference.currentUnit())
+    let formattedTemp = display.string(fromCelsius: recStore.effectiveTemperature)
+
+    return VStack(spacing: 18) {
       Image(systemName: "thermometer.medium.slash")
         .font(.system(size: 34, weight: .light))
         .foregroundStyle(.secondary)
 
-      Text("Nothing in your library covers \(recStore.effectiveTemperature)°C")
+      Text("Nothing in your library covers \(formattedTemp)")
         .font(.headline)
         .multilineTextAlignment(.center)
         .padding(.horizontal, 32)
@@ -485,13 +490,14 @@ extension MainView {
       if let target = recStore.nearestRecommendedTemperature(
         from: recStore.effectiveTemperature)
       {
+        let formattedTarget = display.string(fromCelsius: target)
         Button {
           withAnimation(.smooth(duration: 0.35)) {
             recStore.effectiveTemperature = target
           }
         } label: {
           Label(
-            "Jump to \(target)°C",
+            "Jump to \(formattedTarget)",
             systemImage: target > recStore.effectiveTemperature
               ? "arrow.right" : "arrow.left"
           )

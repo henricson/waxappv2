@@ -35,10 +35,19 @@ public nonisolated enum SnowType: Int, CaseIterable, Identifiable, Sendable, Has
   }
 
   /// The title as it reads inside a sentence: "suited to fine-grained",
-  /// not "suited to Fine-grained". None of the app's languages capitalise
-  /// common nouns, so lowercasing the standalone title is enough.
+  /// not "suited to Fine-grained". German capitalises common nouns, so in
+  /// German we keep single-word nouns ("Neuschnee") capitalised and only
+  /// lowercase a leading adjective ("Feuchter Neuschnee" → "feuchter Neuschnee").
   public var inlineTitle: String {
-    title.lowercased(with: .current)
+    Self.inlineForm(of: title, locale: .current)
+  }
+
+  static func inlineForm(of text: String, locale: Locale) -> String {
+    if locale.language.languageCode?.identifier == "de" {
+      guard text.contains(" "), let first = text.first else { return text }
+      return String(first).lowercased(with: locale) + text.dropFirst()
+    }
+    return text.lowercased(with: locale)
   }
 
   /// Two-word label for the horizontal picker, where the full title clips.

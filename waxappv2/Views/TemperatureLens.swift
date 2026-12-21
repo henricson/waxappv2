@@ -17,7 +17,12 @@ struct TemperatureLens: View {
   static let diameter: CGFloat = 66
   static let magnification: CGFloat = 1.9
 
-  private var display: TemperatureDisplay { TemperatureDisplay() }
+  @AppStorage(TemperaturePreference.defaultsKey) private var temperatureUnitRaw: String = ""
+
+  private var display: TemperatureDisplay {
+    TemperatureDisplay(
+      unit: TemperatureUnit(rawValue: temperatureUnitRaw) ?? TemperaturePreference.currentUnit())
+  }
   private var labelStep: Int { display.unit.axisTickStep }
 
   var body: some View {
