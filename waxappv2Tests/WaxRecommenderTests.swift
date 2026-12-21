@@ -348,7 +348,7 @@ struct WaxCatalogTests {
 
   @Test("Every regional kit is Swix-based, covers both domains and avoids pro lines")
   func regionalKits() {
-    let regions: [RegionalWaxKit.Region] = [.norway, .sweden, .finland, .iceland, .international]
+    let regions: [RegionalWaxKit.Region] = [.norway, .sweden, .finland, .iceland, .italy, .international]
     for region in regions {
       let ids = RegionalWaxKit.seriesIDs(for: region)
       let series = WaxCatalog.series.filter { ids.contains($0.id) }
@@ -358,7 +358,9 @@ struct WaxCatalogTests {
       #expect(series.allSatisfy { !$0.isAdvanced }, "\(region) turns on a pro line")
     }
     #expect(RegionalWaxKit.seriesIDs(for: .norway).contains("rode.P"))
+    #expect(RegionalWaxKit.seriesIDs(for: .italy).contains("rode.P"))
     #expect(RegionalWaxKit.Region(regionCode: "no") == .norway)
+    #expect(RegionalWaxKit.Region(regionCode: "IT") == .italy)
     #expect(RegionalWaxKit.Region(regionCode: "US") == .international)
   }
 

@@ -37,7 +37,12 @@ private enum LayoutConstants {
   /// iPad: a taller hero, and a column that doesn't stretch edge to edge.
   static let regularHeroHeight: CGFloat = 420
   static let regularContentWidth: CGFloat = 760
-  static let companionRowHeight: CGFloat = 52
+  static let companionRowHeight: CGFloat = 58
+  /// From this width the pick and its companions sit side by side: iPad,
+  /// an unfolded iPhone Duo, or a wide window in Stage Manager.
+  static let wideLayoutMinWidth: CGFloat = 700
+  static let wideHeroHeight: CGFloat = 380
+  static let wideContentWidth: CGFloat = 1100
 }
 
 // MARK: - MainView
@@ -51,6 +56,10 @@ struct MainView: View {
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
+  /// The wax whose detail sheet is showing. Owned by `ContentView`, so a
+  /// widget's deep link can open it too.
+  @Binding var detailProduct: WaxProduct?
+
   // MARK: UI State
 
   @State private var showMapSelection = false
@@ -61,9 +70,21 @@ struct MainView: View {
   @State private var showSettings = false
   @State private var isUserInitiatedLocationRequest = false
 
+  /// Width the page is laid out in. Measured rather than read from the
+  /// size class, so a narrow iPad split view or a folded Duo gets the
+  /// single column and the layout follows the window as it resizes.
+  @State private var availableSize: CGSize = .zero
+  /// Set when finding the location and weather has taken long enough that
+  /// the screen should stop waiting and show what it has.
+  @State private var loadingTimedOut = false
+
   @Namespace private var glassNamespace
 
   private let scrollTip = GanttScrollTip()
+
+  init(detailProduct: Binding<WaxProduct?> = .constant(nil)) {
+    _detailProduct = detailProduct
+  }
 
   // MARK: Derived
 
@@ -73,6 +94,58 @@ struct MainView: View {
 
   private var showAttribution: Bool {
     recStore.isSameAsWeatherKit && weatherStore.hasLoadedWeather
+  }
+
+  private var isWide: Bool {
+    availableSize.width >= LayoutConstants.wideLayoutMinWidth
+  }
+
+  /// The hero shares the screen with the chart, so on a short window (an
+  /// unfolded Duo held sideways, iPad split view) it gives up height
+  /// rather than pushing the chart out of sight.
+  private func heroHeight(
+    preferred: CGFloat,
+    share: CGFloat,
+    minimum: CGFloat = LayoutConstants.heroHeight * 0.85
+  ) -> CGFloat {
+    guard availableSize.height > 0 else { return preferred }
+    return min(preferred, max(minimum, availableSize.height * share))
+  }
+
+  private func showDetail(_ product: WaxProduct) {
+    detailProduct = product
+  }
+
+  /// What the app is waiting for, while it waits.
+  fileprivate enum LoadingStep {
+    case locating, fetchingWeather
+
+    var message: LocalizedStringKey {
+      switch self {
+      case .locating: return "Finding your location…"
+      case .fetchingWeather: return "Getting the latest weather…"
+      }
+    }
+  }
+
+  fileprivate var loadingStep: LoadingStep? {
+    guard !DemoMode.isEnabled else { return nil }
+    if weatherStore.isFetching { return .fetchingWeather }
+    if locStore.locationStatus == .searching { return .locating }
+    // The position is known and its weather task is about to start.
+    if locStore.location != nil, !weatherStore.hasLoadedWeather, weatherStore.fetchError == nil {
+      return .fetchingWeather
+    }
+    return nil
+  }
+
+  /// Nothing real to recommend from yet: the first load is under way and
+  /// there is no earlier weather to show in the meantime. The hero then
+  /// says what it is waiting for instead of advising for a placeholder
+  /// temperature.
+  private var isAwaitingFirstConditions: Bool {
+    loadingStep != nil && !weatherStore.hasLoadedOnce && !recStore.isUsingCachedConditions
+      && !loadingTimedOut
   }
 
   private var tintColor: Color {
@@ -96,7 +169,12 @@ struct MainView: View {
         .sheet(isPresented: $showMapSelection) { MapSelectView() }
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .sheet(isPresented: $showSettings) { AboutView() }
-        .task(id: locStore.location) {
+        .sheet(item: $detailProduct) { product in
+          WaxDetailView(product: product)
+        }
+        // Keyed on the fix, not the location value: the place name arrives
+        // after the coordinates and must not fetch the weather again.
+        .task(id: locStore.fixID) {
           guard locStore.location != nil else { return }
           weatherStore.reset()
           let didLoad = await weatherStore.fetchWeather()
@@ -157,23 +235,11 @@ extension MainView {
 
       ScrollView(.vertical) {
         VStack(spacing: 16) {
-          // On iPad the pick and its companions sit in a readable column;
-          // the snow picker and the chart use the full width, where the
-          // extra degrees on screen are genuinely useful.
-          VStack(spacing: 16) {
-            domainPicker
-              .padding(.top, 4)
-
-            heroSection
-              .frame(
-                height: horizontalSizeClass == .regular
-                  ? LayoutConstants.regularHeroHeight : LayoutConstants.heroHeight)
-
-            alternativesSection
+          if isWide {
+            wideTopSection
+          } else {
+            compactTopSection
           }
-          .frame(maxWidth: horizontalSizeClass == .regular ? LayoutConstants.regularContentWidth : .infinity)
-
-          conditionsSection
 
           ganttSection
 
@@ -182,6 +248,11 @@ extension MainView {
         .padding(.bottom, 32)
       }
       .scrollEdgeEffectStyle(.soft, for: .top)
+      .onGeometryChange(for: CGSize.self) { proxy in
+        proxy.size
+      } action: { size in
+        availableSize = size
+      }
     }
     .safeAreaInset(edge: .bottom) {
       floatingPurchaseButton
@@ -191,6 +262,63 @@ extension MainView {
     .animation(.smooth(duration: 0.35), value: recStore.activeDomain)
     .animation(.smooth(duration: 0.35), value: recStore.topPick?.id)
     .animation(.smooth(duration: 0.3), value: shouldShowPurchaseButton)
+  }
+
+  /// One column: the pick, its companions, then the snow. On a regular
+  /// width that is still a single column (a narrow iPad split view), the
+  /// pick sits in a readable column while the snow picker uses the width.
+  @ViewBuilder
+  fileprivate var compactTopSection: some View {
+    VStack(spacing: 16) {
+      domainPicker
+        .padding(.top, 4)
+
+      updatingBadge
+
+      heroSection
+        .frame(
+          height: horizontalSizeClass == .regular
+            ? heroHeight(preferred: LayoutConstants.regularHeroHeight, share: 0.4)
+            : heroHeight(preferred: LayoutConstants.heroHeight, share: 0.48, minimum: 230))
+
+      alternativesSection
+    }
+    .frame(maxWidth: horizontalSizeClass == .regular ? LayoutConstants.regularContentWidth : .infinity)
+
+    conditionsSection
+  }
+
+  /// Two columns for a wide window: the pick on the left; what else works
+  /// and the snow beside it, so the chart below stays in view without
+  /// scrolling. The right column has the hero's fixed height, so nothing
+  /// under it moves as the alternatives change.
+  fileprivate var wideHeroHeight: CGFloat {
+    heroHeight(preferred: LayoutConstants.wideHeroHeight, share: 0.5)
+  }
+
+  fileprivate var wideTopSection: some View {
+    VStack(spacing: 16) {
+      domainPicker
+        .padding(.top, 4)
+
+      updatingBadge
+
+      HStack(alignment: .top, spacing: 24) {
+        heroSection
+          .frame(maxWidth: .infinity)
+          .frame(height: wideHeroHeight)
+
+        VStack(alignment: .leading, spacing: 16) {
+          alternativesGrid
+          conditionsSection
+          Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(minHeight: wideHeroHeight, alignment: .top)
+      }
+      .padding(.horizontal)
+    }
+    .frame(maxWidth: LayoutConstants.wideContentWidth)
   }
 
   // MARK: Background
@@ -267,16 +395,68 @@ extension MainView {
 
   // MARK: Hero
 
-  @ViewBuilder
   fileprivate var heroSection: some View {
+    heroContent
+      .animation(.smooth(duration: 0.3), value: loadingStep == nil)
+      .animation(.smooth(duration: 0.3), value: isAwaitingFirstConditions)
+  }
+
+  @ViewBuilder
+  fileprivate var heroContent: some View {
     if recStore.hasNoVisibleSeries {
       emptyLibraryHero
+    } else if isAwaitingFirstConditions, let step = loadingStep {
+      loadingHero(step)
+        .transition(.opacity)
     } else if let top = recStore.topPick {
-      HeaderCanView(recommendation: top, preparation: recStore.preparation)
+      HeaderCanView(
+        recommendation: top, preparation: recStore.preparation,
+        onShowDetail: showDetail)
         .id(top.id)
         .transition(.blurReplace.combined(with: .scale(0.94)))
     } else {
       outOfRangeHero
+    }
+  }
+
+  /// Shown in place of the pick until the first conditions arrive.
+  fileprivate func loadingHero(_ step: LoadingStep) -> some View {
+    VStack(spacing: 14) {
+      ProgressView()
+        .controlSize(.large)
+      Text(step.message)
+        .font(.headline)
+        .contentTransition(.opacity)
+      Button("Choose on map") { showMapSelection = true }
+        .buttonStyle(.glass)
+        .padding(.top, 4)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .accessibilityElement(children: .contain)
+    .task {
+      // Indoors a fix can take a long time; after a while show the chart's
+      // own temperature instead of a spinner with no end.
+      try? await Task.sleep(for: .seconds(12))
+      withAnimation { loadingTimedOut = true }
+    }
+  }
+
+  /// A quiet status line above the pick while it is being refreshed, so a
+  /// recommendation from the last session or the last place isn't mistaken
+  /// for the current one. Intentionally non-glass and never overlapping the
+  /// container artwork.
+  @ViewBuilder
+  fileprivate var updatingBadge: some View {
+    if let step = loadingStep, !isAwaitingFirstConditions, !recStore.hasNoVisibleSeries {
+      HStack(spacing: 6) {
+        ProgressView()
+          .controlSize(.mini)
+        Text(step.message)
+      }
+      .font(.caption.weight(.medium))
+      .foregroundStyle(.secondary)
+      .transition(.opacity)
+      .accessibilityElement(children: .combine)
     }
   }
 
@@ -338,7 +518,7 @@ extension MainView {
       ScrollView(.horizontal) {
         HStack(spacing: 10) {
           ForEach(alternatives) { alternative in
-            AlternativeChip(recommendation: alternative)
+            AlternativeChip(recommendation: alternative) { showDetail(alternative.product) }
           }
           if alternatives.isEmpty {
             Text("Nothing else in your library covers this")
@@ -348,10 +528,38 @@ extension MainView {
           }
         }
         .padding(.horizontal)
+        .padding(.vertical, 4)
         .animation(.smooth(duration: 0.25), value: alternatives.map(\.id))
       }
       .scrollIndicators(.hidden)
       .frame(height: LayoutConstants.companionRowHeight)
+    }
+  }
+
+  /// "Also works" for the wide layout: the chips wrap into a grid in the
+  /// column beside the hero instead of scrolling sideways.
+  fileprivate var alternativesGrid: some View {
+    let alternatives = recStore.alternatives
+
+    return VStack(alignment: .leading, spacing: 8) {
+      SectionHeader("Also works")
+        .padding(.top, 8)
+
+      if alternatives.isEmpty {
+        Text("Nothing else in your library covers this")
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+          .padding(.horizontal)
+          .padding(.vertical, 8)
+      } else {
+        FlowLayout(spacing: 10) {
+          ForEach(alternatives) { alternative in
+            AlternativeChip(recommendation: alternative) { showDetail(alternative.product) }
+          }
+        }
+        .padding(.horizontal)
+        .animation(.smooth(duration: 0.25), value: alternatives.map(\.id))
+      }
     }
   }
 
@@ -371,6 +579,22 @@ extension MainView {
 
       SnowTypeButtons(store: recStore)
         .frame(height: 46)
+        .mask {
+          if isWide {
+            LinearGradient(
+              stops: [
+                .init(color: .clear, location: 0),
+                .init(color: .black, location: 0.05),
+                .init(color: .black, location: 0.95),
+                .init(color: .clear, location: 1),
+              ],
+              startPoint: .leading,
+              endPoint: .trailing
+            )
+          } else {
+            Rectangle()
+          }
+        }
     }
     .padding(.top, 8)
     .animation(.smooth(duration: 0.3), value: recStore.isSameAsWeatherKit)
@@ -388,7 +612,7 @@ extension MainView {
           .padding(.horizontal)
       }
 
-      Gantt(selectedWaxes: recStore.candidates)
+      Gantt(selectedWaxes: recStore.candidates, onSelect: showDetail)
     }
     .padding(.top, 8)
   }
@@ -482,7 +706,9 @@ extension MainView {
       locStore.requestAuthorization()
     case .authorizedWhenInUse, .authorizedAlways:
       isUserInitiatedLocationRequest = true
-      recStore.syncFromWeather()
+      if weatherStore.hasLoadedWeather {
+        recStore.syncFromWeather()
+      }
       locStore.requestLocation()
     @unknown default:
       break
@@ -565,31 +791,109 @@ private struct SectionHeader: View {
   }
 }
 
+// MARK: - Flow layout
+
+/// Lays its children out in rows, left to right, wrapping when a row is
+/// full: chips that sit at their natural width instead of in grid cells.
+private struct FlowLayout: Layout {
+  var spacing: CGFloat = 8
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let rows = arrange(subviews, width: proposal.width ?? .infinity)
+    let width = rows.map(\.width).max() ?? 0
+    let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, rows.count - 1))
+    return CGSize(width: width, height: height)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    var y = bounds.minY
+    for row in arrange(subviews, width: bounds.width) {
+      var x = bounds.minX
+      for index in row.indices {
+        let size = subviews[index].sizeThatFits(.unspecified)
+        subviews[index].place(
+          at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: ProposedViewSize(size))
+        x += size.width + spacing
+      }
+      y += row.height + spacing
+    }
+  }
+
+  private struct Row {
+    var indices: [Int] = []
+    var width: CGFloat = 0
+    var height: CGFloat = 0
+  }
+
+  private func arrange(_ subviews: Subviews, width maxWidth: CGFloat) -> [Row] {
+    var rows: [Row] = []
+    var current = Row()
+    for index in subviews.indices {
+      let size = subviews[index].sizeThatFits(.unspecified)
+      let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
+      if needed > maxWidth, !current.indices.isEmpty {
+        rows.append(current)
+        current = Row()
+      }
+      current.width = current.indices.isEmpty ? size.width : current.width + spacing + size.width
+      current.height = max(current.height, size.height)
+      current.indices.append(index)
+    }
+    if !current.indices.isEmpty { rows.append(current) }
+    return rows
+  }
+}
+
 // MARK: - Alternative chip
 
 private struct AlternativeChip: View {
   let recommendation: WaxRecommendation
+  /// Opens the wax's detail sheet.
+  let action: () -> Void
 
   private var product: WaxProduct { recommendation.product }
 
   var body: some View {
+    Button(action: action) {
+      label
+    }
+    .buttonStyle(.tactileCard)
+    .accessibilityLabel("\(product.name), \(product.brand.displayName)")
+    .accessibilityHint("Shows details about this wax")
+    .accessibilityIdentifier("alternative_\(product.id)")
+  }
+
+  private var label: some View {
     HStack(spacing: 8) {
       WaxIcon(product: product)
-        .frame(width: 18, height: 26)
+        .frame(width: 18, height: 28)
 
       VStack(alignment: .leading, spacing: 0) {
         Text(product.code)
           .font(.caption.weight(.semibold))
+          .foregroundStyle(.primary)
         Text(product.brand.displayName)
           .font(.caption2)
           .foregroundStyle(.secondary)
       }
+
+      Image(systemName: "chevron.right")
+        .font(.system(size: 10, weight: .semibold))
+        .foregroundStyle(.tertiary)
+        .padding(.leading, 2)
     }
     .padding(.horizontal, 12)
-    .padding(.vertical, 8)
-    .background(.background.secondary, in: .capsule)
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel("\(product.name), \(product.brand.displayName)")
+    .padding(.vertical, 9)
+    .background {
+      RoundedRectangle(cornerRadius: 14, style: .continuous)
+        .fill(Color(.secondarySystemGroupedBackground))
+        .overlay(
+          RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+        )
+        .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
+    }
+    .contentShape(.rect(cornerRadius: 14, style: .continuous))
   }
 }
 

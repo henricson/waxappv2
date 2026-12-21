@@ -1,0 +1,34 @@
+Le bon fart, calculé automatiquement.
+
+GetGrip analyse dix jours de météo exactement là où vous skiez, détermine l’état réel du manteau neigeux et l’associe aux farts que vous possédez. Fini les approximations à partir de la seule température de l’air.
+
+RETENUE, KLISTER ET GLISSE
+Un geste suffit pour passer du fart de retenue au fart de glisse. Chaque recommandation vous donne un premier choix clair, les autres farts qui couvrent également la température, ainsi que la base à appliquer en premier — un klister de base sous le klister, un fart de base sous le fart solide sur neige abrasive, ou une préparation de base sous le fart de glisse sur neige abrasive ou très froide.
+
+ADAPTÉ AUX CONDITIONS LOCALES
+Neige fraîche, redoux, pluie sur la neige, regel nocturne marqué : chaque épisode laisse la neige dans un état différent et appelle un fart différent. GetGrip suit les chutes de neige, la pluie, les cycles gel-dégel, l’évolution des températures et l’humidité pour distinguer neige fraîche, neige fine et croûte regelée. Pour la glisse, choisissez entre neige fraîche, fine, transformée et humide — les distinctions qui changent réellement le fart de glisse.
+
+LES FARTS QUE VOUS POSSÉDEZ
+Cochez les gammes que vous avez — Swix V, VP, klisters universels, KX et Nero, Performance Speed, High Speed, Top Speed, Base Prep, ainsi que les farts solides et klisters Rode — et GetGrip ne vous suggère que ce que vous avez sous la main. Un kit facile à trouver dans votre région est précoché dès le départ ; touchez Ignorer et vous êtes prêt.
+
+EXPLOREZ LA TEMPÉRATURE DEGRÉ PAR DEGRÉ
+Faites glisser le graphique sous la loupe pour voir le choix évoluer degré par degré, avec un léger retour haptique à chaque palier. Touchez n’importe quel fart pour consulter sa plage de température par type de neige et son guide d’application.
+
+SUR VOTRE ÉCRAN D’ACCUEIL ET ÉCRAN VERROUILLÉ
+Des widgets de toutes tailles affichent le fart du jour en un coup d’œil — retenue, glisse ou les deux — pour votre position ou pour le domaine nordique de votre choix.
+
+PARTOUT OÙ VOUS SKIEZ
+Utilisez votre position ou placez un repère sur la carte pour vérifier les conditions sur les pistes avant même de quitter la maison.
+
+ABONNEMENT OU ACHAT UNIQUE
+Essayez tout gratuitement pendant 14 jours. Choisissez ensuite un abonnement mensuel ou annuel, ou débloquez GetGrip définitivement avec un achat unique à vie. Vos achats se restaurent sur tous vos appareils avec le même compte Apple.
+
+DANS VOTRE LANGUE
+Français, anglais, norvégien, suédois, finnois, islandais, allemand, italien, tchèque, polonais, slovaque, russe et japonais.
+
+Données météo fournies par Apple Weather. Les plages de température suivent les tables publiées par chaque fabricant. Testez toujours sur la neige — les conditions locales varient.
+
+GetGrip n’est affilié ni à Swix ni à Rode.
+
+Conditions d’utilisation (CLUF) : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Politique de confidentialité : https://www.squarewave.no/apps/getgrip/privacy

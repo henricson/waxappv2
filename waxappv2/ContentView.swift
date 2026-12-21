@@ -16,6 +16,9 @@ struct ContentView: View {
   @Environment(\.scenePhase) private var scenePhase
 
   @State private var showTrialWarning = false
+  /// The wax whose detail sheet is showing, if any. Held here so a widget's
+  /// deep link can open it.
+  @State private var detailProduct: WaxProduct?
 
   /// Onboarding ownership lives in `WaxSelectionStore`, because finishing it
   /// is what produces the user's wax selection. Upgraders from a version
@@ -41,8 +44,9 @@ struct ContentView: View {
   var body: some View {
     // One root screen. Settings opens from its toolbar; a second tab just
     // for settings duplicated that button and covered the chart.
-    MainView()
+    MainView(detailProduct: $detailProduct)
     .onAppear {
+      startConditionsEarly()
       Task { await storeManager.refreshAll() }
       publishWidgetState()
     }
@@ -58,6 +62,9 @@ struct ContentView: View {
       guard let domain = WaxDomain(appURL: url) else { return }
       recStore.activeDomain = domain
       recStore.reconcileSnowType()
+      // A widget tap on a particular wax opens its detail; a tap on the
+      // widget as a whole lands on the main screen.
+      detailProduct = WaxProduct(appURL: url)
     }
     .onChange(of: isReadyForContent) { wasReady, isNowReady in
       if !wasReady && isNowReady {
@@ -118,6 +125,26 @@ struct ContentView: View {
       location: locStore, recommendation: recStore, weather: weatherStore)
   }
 
+  // MARK: - Launch
+
+  /// Gets a recommendation on screen as early as possible. The last
+  /// session's weather is shown at once while fresh weather loads, and a
+  /// returning user's location is requested straight away rather than
+  /// after StoreKit has confirmed access, which can take seconds. Nothing
+  /// here prompts: permission is only asked for once onboarding is done.
+  private func startConditionsEarly() {
+    guard !DemoMode.isEnabled, !isOnboarding else { return }
+    if !weatherStore.hasLoadedOnce {
+      recStore.seedFromCachedConditions(SharedAppState.load()?.lastConditions)
+    }
+    switch locStore.authorizationStatus {
+    case .authorizedWhenInUse, .authorizedAlways:
+      if locStore.location == nil { enableLocationServices() }
+    default:
+      break
+    }
+  }
+
   // MARK: - Location Services
 
   private func enableLocationServices() {
@@ -127,7 +154,11 @@ struct ContentView: View {
     case .notDetermined:
       locStore.requestAuthorization()
     case .authorizedWhenInUse, .authorizedAlways:
-      locStore.requestLocation()
+      // Launch may already have asked; a second fix would fetch the
+      // weather twice.
+      if locStore.location == nil, locStore.locationStatus != .searching {
+        locStore.requestLocation()
+      }
     case .denied, .restricted:
       break
     @unknown default:

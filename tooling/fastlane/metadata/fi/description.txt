@@ -12,7 +12,7 @@ VOITEET, JOTKA SINULLA ON
 Valitse omistamasi sarjat – Swix V, VP, yleis-, KX- ja Nero-klisteri, Performance Speed, High Speed, Top Speed, pohjustus sekä Roden pitovoiteet ja klisterit – niin GetGrip ehdottaa vain sitä, mihin voit tarttua. Suomessa helposti saatavat voiteet on valittu valmiiksi; napauta Ohita ja olet valmis.
 
 VEDÄ LÄMPÖTILAA
-Vedä kaaviota lasisen suurennuslasin alla ja näe, miten valinta muuttuu aste asteelta, pieni napsahdus jokaisella asteella. Voitele iltapäivää, ei vain aamua varten.
+Vedä kaaviota lasisen suurennuslasin alla ja näe, miten valinta muuttuu aste asteelta, pieni napsahdus jokaisella asteella. Napauta mitä tahansa voidetta nähdäksesi sen lämpötila-alueet lumityypeittäin ja levitysohjeet.
 
 KOTI- JA LUKITUSNÄYTÖLLÄ
 Kaikenkokoiset widgetit näyttävät päivän voiteen yhdellä silmäyksellä – pito, luisto tai molemmat – sijainnissasi tai nimellä valitsemallasi ladulla.
@@ -24,7 +24,7 @@ TILAA TAI OSTA KERRAN
 Kokeile kaikkea ilmaiseksi 14 päivää. Valitse sitten kuukausi- tai vuositilaus, tai avaa GetGrip pysyvästi yhdellä elinikäisellä ostolla. Ostot palautuvat kaikille laitteillesi samalla Apple-tilillä.
 
 OMALLA KIELELLÄSI
-Suomi, ruotsi, norja, islanti ja englanti.
+Suomi, ruotsi, norja, islanti, englanti, saksa, ranska, italia, tšekki, puola, slovakki, venäjä ja japani.
 
 Säätiedot Applen Sää-palvelusta. Lämpötila-alueet noudattavat valmistajien julkaisemia taulukoita. Testaa aina lumella – paikalliset olosuhteet vaihtelevat.
 

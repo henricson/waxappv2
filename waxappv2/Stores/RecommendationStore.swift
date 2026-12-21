@@ -24,6 +24,10 @@ final class RecommendationStore {
   /// Snow type used for recommendations. Set by weather fetch or user picker.
   var effectiveSnowType: SnowType = .fineGrained
 
+  /// True while the temperature and snow come from the last session's
+  /// weather rather than a fetch made now. Cleared by `syncFromWeather()`.
+  private(set) var isUsingCachedConditions = false
+
   /// Grip or glide — which catalogue the main screen is showing.
   var activeDomain: WaxDomain {
     didSet {
@@ -147,8 +151,19 @@ final class RecommendationStore {
 
   // MARK: - Public Methods
 
+  /// Starts from the conditions the app last saw, when they are recent, so
+  /// a recommendation is on screen at launch while fresh weather loads.
+  func seedFromCachedConditions(_ cached: SharedConditions?, maxAge: TimeInterval = 3 * 3600) {
+    guard let cached, -cached.date.timeIntervalSinceNow < maxAge else { return }
+    let conditions = cached.conditions
+    effectiveTemperature = conditions.temperatureC
+    effectiveSnowType = conditions.snowType
+    isUsingCachedConditions = true
+  }
+
   /// Syncs effective values from the latest weather data.
   func syncFromWeather() {
+    isUsingCachedConditions = false
     effectiveTemperature = Int(weatherStore.currentTemperature.rounded())
     effectiveSnowType = weatherStore.currentSnowType
   }

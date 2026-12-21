@@ -47,6 +47,14 @@ Upload App Store text only — no binary, no screenshots, no submission
 
 Upload framed screenshots only — no binary, no text, no submission
 
+### ios duo_screenshots
+
+```sh
+[bundle exec] fastlane ios duo_screenshots
+```
+
+Upload framed iPhone Duo screenshots (APP_IPHONE_DUO) only — no submission
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.

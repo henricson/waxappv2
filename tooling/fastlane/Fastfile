@@ -4,6 +4,7 @@
 #   bundle exec fastlane ios release           # archive + upload, no submission
 #   bundle exec fastlane ios metadata          # push text only, no binary
 #   bundle exec fastlane ios screenshots       # push framed screenshots only
+#   bundle exec fastlane ios duo_screenshots   # push framed iPhone Duo screenshots only
 #
 # Auth: an App Store Connect API key. Point ASC_API_KEY_JSON at a JSON file
 # holding key_id / issuer_id / key, or drop an AuthKey_<id>.p8 in this folder
@@ -21,7 +22,8 @@ BUNDLE_ID = "com.squarewave.waxappv2"
 TEAM_ID = "L8WRYPHPY7"
 
 def asc_key
-  if (path = ENV["ASC_API_KEY_JSON"]) && File.file?(path)
+  path = ENV["ASC_API_KEY_JSON"] || File.join(FASTLANE_DIR, "asc_api_key.json")
+  if File.file?(path)
     payload = JSON.parse(File.read(path))
     return app_store_connect_api_key(
       key_id: payload.fetch("key_id"),
@@ -124,6 +126,7 @@ platform :ios do
     upload_to_app_store(
       api_key: asc_key,
       app_identifier: BUNDLE_ID,
+      app_version: marketing_version,
       metadata_path: File.join(FASTLANE_DIR, "metadata"),
       skip_binary_upload: true,
       skip_screenshots: true,
@@ -140,6 +143,7 @@ platform :ios do
     upload_to_app_store(
       api_key: asc_key,
       app_identifier: BUNDLE_ID,
+      app_version: marketing_version,
       screenshots_path: File.join(FASTLANE_DIR, "screenshots"),
       skip_binary_upload: true,
       skip_metadata: true,
@@ -150,5 +154,109 @@ platform :ios do
       run_precheck_before_submit: false,
       force: true,
     )
+  end
+
+  desc "Upload framed iPhone Duo screenshots (APP_IPHONE_DUO) only — no submission"
+  lane :duo_screenshots do |options|
+    require "spaceship"
+
+    asc_key
+    version_string = marketing_version
+    duo_root = File.join(FASTLANE_DIR, "screenshots-duo")
+    UI.user_error!("Missing iPhone Duo screenshots folder: #{duo_root}") unless Dir.exist?(duo_root)
+
+    only_locales = options[:locales]&.split(",")&.map(&:strip)
+    locale_dirs = Dir.children(duo_root).sort.select do |entry|
+      File.directory?(File.join(duo_root, entry)) && (only_locales.nil? || only_locales.include?(entry))
+    end
+    UI.user_error!("No locale directories found in #{duo_root}") if locale_dirs.empty?
+
+    app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+    UI.user_error!("App #{BUNDLE_ID} not found in App Store Connect") unless app
+
+    edit_version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+    UI.user_error!("No editable iOS App Store version found") unless edit_version
+    if edit_version.version_string != version_string
+      UI.user_error!("Editable App Store version is #{edit_version.version_string}, expected #{version_string}")
+    end
+
+    localizations = edit_version.get_app_store_version_localizations
+    loc_by_code = localizations.each_with_object({}) { |l, h| h[l.locale] = l }
+
+    with_retry = lambda do |label, max_attempts: 4, &block|
+      attempt = 0
+      begin
+        attempt += 1
+        block.call
+      rescue StandardError => e
+        raise if attempt >= max_attempts
+        wait_s = attempt * 4
+        UI.important("#{label} failed (attempt #{attempt}/#{max_attempts}): #{e.message}. Retrying in #{wait_s}s...")
+        sleep(wait_s)
+        retry
+      end
+    end
+
+    total_uploaded = 0
+    locale_dirs.each do |locale|
+      loc = loc_by_code[locale]
+      UI.user_error!("Locale #{locale} not found on App Store version #{version_string}") unless loc
+
+      files = Dir[File.join(duo_root, locale, "*.png")].sort
+      next if files.empty?
+      UI.user_error!("#{locale} has #{files.size} Duo screenshots (max 10)") if files.size > 10
+
+      UI.header("Uploading #{files.size} iPhone Duo screenshots for #{locale} (#{version_string})")
+
+      sets = with_retry.call("fetch sets #{locale}") { loc.get_app_screenshot_sets }
+      duo_set = sets.find { |s| s.screenshot_display_type == "APP_IPHONE_DUO" }
+      unless duo_set
+        duo_set = with_retry.call("create APP_IPHONE_DUO #{locale}") do
+          loc.create_app_screenshot_set(attributes: { screenshotDisplayType: "APP_IPHONE_DUO" })
+        end
+      end
+
+      existing = with_retry.call("list existing #{locale}") { duo_set.app_screenshots || [] }
+      existing.each do |shot|
+        with_retry.call("delete #{shot.file_name} (#{locale})") { shot.delete! }
+      end
+
+      uploaded_by_name = {}
+      files.each do |path|
+        fname = File.basename(path)
+        shot = with_retry.call("upload #{locale}/#{fname}") do
+          duo_set.upload_screenshot(path: path, wait_for_processing: false)
+        end
+        uploaded_by_name[fname] = shot.id
+        total_uploaded += 1
+        UI.message("  uploaded #{locale}/#{fname}")
+      end
+
+      # Wait for Apple to finish processing all screenshots in this locale's Duo set
+      deadline = Time.now + 180
+      loop do
+        refreshed_sets = with_retry.call("poll sets #{locale}") { loc.get_app_screenshot_sets }
+        refreshed = refreshed_sets.find { |s| s.id == duo_set.id }
+        shots = refreshed&.app_screenshots || []
+        states = shots.map(&:asset_delivery_state)
+        failed = shots.select { |s| s.asset_delivery_state&.dig("state") == "FAILED" }
+        unless failed.empty?
+          details = failed.map { |s| "#{s.file_name}: #{s.asset_delivery_state}" }.join("; ")
+          UI.user_error!("Duo screenshot processing failed for #{locale}: #{details}")
+        end
+        if shots.size == files.size && shots.all? { |s| s.complete? }
+          ordered_ids = files.map { |p| shots.find { |s| s.file_name == File.basename(p) }&.id }.compact
+          if ordered_ids.size == files.size
+            with_retry.call("reorder #{locale}") { refreshed.reorder_screenshots(app_screenshot_ids: ordered_ids) }
+          end
+          UI.success("  #{locale}: #{shots.size}/#{files.size} COMPLETE & ordered")
+          break
+        end
+        UI.user_error!("Timed out waiting for #{locale} Duo screenshots to process") if Time.now > deadline
+        sleep(3)
+      end
+    end
+
+    UI.success("Uploaded and verified #{total_uploaded} iPhone Duo screenshots for #{version_string}. Nothing submitted for review.")
   end
 end

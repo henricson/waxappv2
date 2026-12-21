@@ -6,13 +6,13 @@ VOKS, KLISTER OG GLIDER
 Ett trykk bytter mellom feste og glid. Hver anbefaling gir deg ett tydelig førstevalg, de andre smøringene som også dekker temperaturen, og underlaget du skal legge først – baseklister under klister, grunnvoks under festevoks på grov snø, grunnsmøring under glider på slitende eller svært kald snø.
 
 TAR HENSYN TIL LOKALE FORHOLD
-Nysnø, mildvær, regn på snø, hard gjenfrysing over natten: hver tilstand gir ulik snø og krever ulik smøring. GetGrip følger snøfall, regn, mildværssykluser, temperaturutvikling og luftfuktighet for å skille nysnø fra finkornet fra gjenfrossen skare. For glider velger du mellom nysnø, finkornet, grov snø og våt snø – forskjellene som faktisk endrer glidevoksen.
+Nysnø, mildvær, regn på snø, hard gjenfrysing over natten: hver tilstand gir ulik snø og krever ulik smøring. GetGrip følger snøfall, regn, mildværssykluser, temperaturutvikling og luftfuktighet for å skille nysnø fra finkornet fra gjenfrossen skare. For glider velger du mellom nysnø, finkornet, grov snø og våt snø – forskjellene som faktisk endrer glidvoksen.
 
 SMØRINGEN DU HAR
 Kryss av seriene du har – Swix V, VP, universal-, KX- og Nero-klister, Performance Speed, High Speed, Top Speed, grunnsmøring, og Rode festevoks og klister – så foreslår GetGrip bare noe du kan ta frem. Smøring som er enkelt tilgjengelig for kjøp i Norge er krysset av fra start; trykk Hopp over, så er du klar.
 
 DRA I TEMPERATUREN
-Dra diagrammet under glasslupen og se hvordan valget endrer seg grad for grad, med et lite klikk for hver grad. Smør for ettermiddagen, ikke bare for morgenen.
+Dra diagrammet under glasslupen og se hvordan valget endrer seg grad for grad, med et lite klikk for hver grad. Trykk på en hvilken som helst smøring for å se temperaturområdet per snøtype og hvordan du legger den på.
 
 PÅ HJEM- OG LÅSESKJERMEN
 Widgets i alle størrelser viser dagens smøring med et blikk – feste, glid eller begge – der du er, eller for en løype du velger ved navn.
@@ -24,7 +24,7 @@ ABONNER ELLER KJØP ÉN GANG
 Prøv alt gratis i 14 dager. Velg deretter månedlig eller årlig abonnement, eller lås opp GetGrip for godt med ett livstidskjøp. Kjøp gjenopprettes på alle enhetene dine med samme Apple-konto.
 
 PÅ DITT SPRÅK
-Norsk, svensk, finsk, islandsk og engelsk.
+Norsk, svensk, finsk, islandsk, engelsk, tysk, fransk, italiensk, tsjekkisk, polsk, slovakisk, russisk og japansk.
 
 Værdata fra Apple Vær. Temperaturområdene følger produsentenes publiserte tabeller. Test alltid i snøen – lokale forhold varierer.
 

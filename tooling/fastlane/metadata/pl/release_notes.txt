@@ -1,0 +1,5 @@
+• Karty szczegółów smaru: stuknij dowolny smar — w rekomendacji, na wykresie, w bibliotece lub w widżecie — aby sprawdzić zakresy temperatur dla każdego rodzaju śniegu i instrukcję nakładania krok po kroku
+• Adaptacyjny układ zaprojektowany dla iPada i większych ekranów
+• Ulepszone widżety na ekranie głównym i ekranie blokady, w tym bardzo duży widżet dla iPada oraz wskaźniki zakresu temperatur na ekranie blokady
+• Szybsze uruchamianie, które od razu pokazuje ostatnie warunki podczas pobierania świeżej pogody
+• Aplikacja dostępna teraz także po niemiecku, francusku, włosku, czesku, polsku, słowacku, rosyjsku i japońsku

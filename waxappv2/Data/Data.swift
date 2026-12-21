@@ -34,6 +34,13 @@ public nonisolated enum SnowType: Int, CaseIterable, Identifiable, Sendable, Has
     }
   }
 
+  /// The title as it reads inside a sentence: "suited to fine-grained",
+  /// not "suited to Fine-grained". None of the app's languages capitalise
+  /// common nouns, so lowercasing the standalone title is enough.
+  public var inlineTitle: String {
+    title.lowercased(with: .current)
+  }
+
   /// Two-word label for the horizontal picker, where the full title clips.
   public var shortTitle: String {
     switch self {

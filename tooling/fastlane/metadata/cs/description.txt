@@ -1,0 +1,34 @@
+Správný vosk, vypočítaný automaticky.
+
+GetGrip analyzuje deset dní počasí přesně tam, kde jezdíte na běžkách, vyhodnotí skutečný stav sněhu a spáruje ho s vosky, které vlastníte. Už žádné hádání jen podle teploty vzduchu.
+
+TUHÝ VOSK, KLISTR I SKLUZNÝ PARAFÍN
+Jediným klepnutím přepnete mezi stoupacími a skluznými vosky. Každé doporučení vám ukáže jasnou první volbu, další vosky pokrývající danou teplotu i potřebný základ — základový klistr pod klistry, základový vosk pod tuhý vosk na hrubém sněhu nebo základový parafín pod skluzný vosk na agresivním či velmi studeném sněhu.
+
+ZOHLEDŇUJE MÍSTNÍ PODMÍNKY
+Čerstvý sníh, obleva, déšť do sněhu, silné noční zmrznutí: každá změna zanechá sněhovou pokrývku v jiném stavu a vyžaduje jiný vosk. GetGrip sleduje sněžení, déšť, cykly tání a mrznutí, vývoj teplot i vlhkost, aby odlišil čerstvý sníh od jemnozrnného a od zmrzlého firnu. Pro skluz volíte mezi čerstvým, jemnozrnným, hrubým a mokrým sněhem — tedy rozdíly, které skutečně mění volbu skluzného vosku.
+
+JEN VOSKY, KTERÉ MÁTE DOMA
+Zaškrtněte řady, které vlastníte — Swix V, VP, univerzální, KX a Nero klistry, Performance Speed, High Speed, Top Speed, Base Prep a tuhé vosky i klistry Rode — a GetGrip vám bude doporučovat jen to, po čem můžete sáhnout. Sada běžně dostupná u vás je předvybraná od začátku; stačí klepnout na Přeskočit a můžete vyrazit.
+
+POSOUVEJTE TEPLOTU PO STUPNI
+Táhněte grafem pod skleněnou lupou a sledujte, jak se volba vosku mění stupeň po stupni s jemnou haptickou odezvou. Klepnutím na libovolný vosk zobrazíte jeho kompletní teplotní rozsahy pro jednotlivé typy sněhu i návod k aplikaci.
+
+NA PLOŠE I NA ZAMČENÉ OBRAZOVCE
+Widgety všech velikostí ukazují dnešní vosk na první pohled — odraz, skluz nebo obojí — pro vaši aktuální polohu i pro stopu, kterou si vyberete podle názvu.
+
+KDEKOLIV JEZDÍTE
+Použijte svou polohu, nebo zapíchněte špendlík na mapě a zkontrolujte podmínky u nástupu do stopy ještě před odjezdem z domova.
+
+PŘEDPLATNÉ NEBO JEDNORÁZOVÝ NÁKUP
+Vyzkoušejte vše na 14 dní zdarma. Poté si zvolte měsíční či roční předplatné, nebo odemkněte GetGrip natrvalo jedním doživotním nákupem. Nákupy se obnoví na všech vašich zařízeních se stejným účtem Apple.
+
+VE VAŠEM JAZYCE
+Angličtina, norština, švédština, finština, islandština, němčina, francouzština, italština, čeština, polština, slovenština, ruština a japonština.
+
+Data o počasí zajišťuje Apple Weather. Teplotní rozsahy vycházejí z oficiálních tabulek výrobců. Vždy vyzkoušejte na sněhu — místní podmínky se liší.
+
+GetGrip není propojen se značkami Swix ani Rode.
+
+Podmínky použití (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Zásady ochrany soukromí: https://www.squarewave.no/apps/getgrip/privacy

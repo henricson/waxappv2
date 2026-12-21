@@ -58,10 +58,41 @@ struct WaxEntry: TimelineEntry {
     }
   }
 
+  private var display: TemperatureDisplay {
+    TemperatureDisplay(unit: usesFahrenheit ? .fahrenheit : .celsius)
+  }
+
   var temperatureText: String? {
-    temperatureC.map {
-      TemperatureDisplay(unit: usesFahrenheit ? .fahrenheit : .celsius).string(fromCelsius: $0)
-    }
+    temperatureC.map { display.string(fromCelsius: $0) }
+  }
+
+  /// The two ends of a range as "−8°" and "−3°", in the user's unit and
+  /// with a true minus sign; `to` is nil for a single-point wax.
+  func rangeEnds(_ range: TempRangeC) -> (from: String, to: String?) {
+    let from = Self.typographic(display.degreesOnlyString(fromCelsius: range.min))
+    guard range.min != range.max else { return (from, nil) }
+    return (from, Self.typographic(display.degreesOnlyString(fromCelsius: range.max)))
+  }
+
+  /// "−8° to −3°" for VoiceOver and the inline complication.
+  func rangeText(_ range: TempRangeC) -> String {
+    let ends = rangeEnds(range)
+    guard let to = ends.to else { return ends.from }
+    return "\(ends.from)–\(to)"
+  }
+
+  /// "−6 °C" with a true minus sign, which sits level with the digits.
+  var temperatureDisplayText: String? {
+    temperatureText.map(Self.typographic)
+  }
+
+  /// "−6°" without the unit letter, for tight spaces like the circular complication.
+  var temperatureDegreesText: String? {
+    temperatureC.map { Self.typographic(display.degreesOnlyString(fromCelsius: $0)) }
+  }
+
+  private static func typographic(_ text: String) -> String {
+    text.replacingOccurrences(of: "-", with: "\u{2212}")
   }
 }
 
@@ -228,10 +259,10 @@ extension WaxEntry {
     let conditions = WaxConditions(temperatureC: -6, snowType: .fineGrained)
     func pick(_ domain: WaxDomain) -> DomainPick {
       let products = SharedAppState.initial.visibleProducts(in: domain)
-      let ranked = WaxRecommender.rank(products: products, conditions: conditions)
+      let pick = WaxRecommender.pick(products: products, conditions: conditions)
       return DomainPick(
-        domain: domain, top: ranked.first,
-        alternatives: ranked.dropFirst().prefix(3).map(\.product), preparation: nil)
+        domain: domain, top: pick.top,
+        alternatives: pick.alternatives.prefix(3).map(\.product), preparation: pick.preparation)
     }
     return WaxEntry(
       date: Date(), state: .ready, choice: choice, preferredDomain: .grip,

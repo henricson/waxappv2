@@ -1,8 +1,5 @@
-• Rekommendationer för fästvalla, klister och glid utifrån tio dagars lokalt väder
-• Rätt underlag för varje valla: grundklister, grundvalla eller grundvallning för glid
-• Snöval anpassade för glid: nysnö, finkornig, grov och blöt snö
-• Widgetar på hem- och låsskärmen där du är, eller för ett spår du väljer
-• Swix och Rode, med bara vallan du har
-• Valla som är lätt att köpa i Sverige, förbockad åt dig
-• Dra temperaturen under en glaslupp och se valet ändras grad för grad
-• Prenumerera per månad eller år, eller lås upp GetGrip för gott med ett köp
+• Detaljvy för valla: tryck på valfri valla – från rekommendationen, diagrammet, vallabiblioteket eller widgetarna – för att se temperaturintervall per snötyp och steg-för-steg-applicering
+• Anpassad layout för iPad och bredare skärmar
+• Förbättrade widgetar på Hem- och Låsskärmen, inklusive Extra stor på iPad och temperaturmätare på låsskärmen
+• Snabbare uppstart som visar senaste förhållandena direkt medan färskt väder laddas
+• Nu tillgänglig på tyska, franska, italienska, tjeckiska, polska, slovakiska, ryska och japanska

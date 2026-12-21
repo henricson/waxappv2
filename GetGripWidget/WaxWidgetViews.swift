@@ -2,9 +2,16 @@
 //  WaxWidgetViews.swift
 //  GetGripWidget
 //
-//  One layout per widget family. Small shows one wax unless asked for two;
-//  medium and large have room for grip and glide side by side, and give a
-//  single wax a proper hero with its alternatives.
+//  One layout per widget family, all built from the same few pieces so
+//  every size reads the same way:
+//
+//    eyebrow   GRIP / GLIDE, with its glyph flush to the text's edge
+//    primary   the wax code, bold — the name printed on the container
+//    secondary the wax name
+//    badges    capsules for facts: the range "−8° → −3°" and a base layer
+//
+//  Small shows one wax unless asked for two; medium and large have room for
+//  grip and glide, and give a single wax a proper hero with its companions.
 //
 
 import SwiftUI
@@ -29,7 +36,10 @@ struct WaxWidgetView: View {
       switch family {
       case .systemSmall: SmallWaxView(entry: entry)
       case .systemMedium: MediumWaxView(entry: entry)
-      case .systemLarge, .systemExtraLarge: LargeWaxView(entry: entry)
+      case .systemLarge: LargeWaxView(entry: entry)
+      case .systemExtraLarge: ExtraLargeWaxView(entry: entry)
+      // Tall rather than wide: grip above glide, as in the large widget.
+      case .systemExtraLargePortrait: LargeWaxView(entry: entry)
       case .accessoryInline: InlineWaxView(entry: entry)
       case .accessoryCircular: CircularWaxView(entry: entry)
       case .accessoryRectangular: RectangularWaxView(entry: entry)
@@ -45,7 +55,7 @@ struct WaxWidgetView: View {
     return ZStack {
       Color(.systemBackground)
       LinearGradient(
-        colors: [tint.opacity(0.22), tint.opacity(0.04)],
+        colors: [tint.opacity(0.20), tint.opacity(0.03)],
         startPoint: .top, endPoint: .bottom)
     }
   }
@@ -53,53 +63,177 @@ struct WaxWidgetView: View {
 
 // MARK: - Building blocks
 
-/// Domain glyph and name, like the app's Grip/Glide switch.
+/// "GRIP" with its glyph, as a quiet eyebrow above the wax.
+///
+/// The glyph shapes leave about a fifth of their box empty on each side,
+/// so the glyph is drawn in a wider box and framed to its visible width;
+/// its left edge then lines up with the text underneath.
 private struct DomainLabel: View {
   let domain: WaxDomain
 
+  @ScaledMetric(relativeTo: .caption2) private var glyphSize: CGFloat = 12
+
   var body: some View {
-    Label {
+    // The glyph is framed to its visible width, so this is the real gap.
+    HStack(spacing: 5) {
+      DomainGlyph(domain: domain, size: glyphSize)
+        .frame(width: glyphSize * 0.6)
       Text(domain.title)
-    } icon: {
-      DomainGlyph(domain: domain)
+        .textCase(.uppercase)
+        .kerning(0.4)
     }
-    .labelStyle(CompactLabelStyle())
     .font(.caption2.weight(.semibold))
     .foregroundStyle(.secondary)
     .lineLimit(1)
+    .accessibilityElement(children: .combine)
   }
 }
 
-private struct CompactLabelStyle: LabelStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    HStack(spacing: 3) {
-      configuration.icon.scaleEffect(0.8)
-      configuration.title
-    }
+/// Section label inside a widget, styled like the eyebrow.
+private struct Eyebrow: View {
+  let title: LocalizedStringKey
+
+  var body: some View {
+    Text(title)
+      .font(.caption2.weight(.semibold))
+      .textCase(.uppercase)
+      .kerning(0.4)
+      .foregroundStyle(.secondary)
+      .lineLimit(1)
   }
 }
 
-/// Place, temperature and snow, in one quiet line.
+/// Place, then snow and temperature, in one quiet line across the top.
 private struct ConditionsLine: View {
   let entry: WaxEntry
   var showsSnow = true
+  /// Spell out the snow type where there is room for it.
+  var showsSnowName = false
 
   var body: some View {
     HStack(spacing: 4) {
       if let place = entry.placeName {
-        Text(place).lineLimit(1)
+        Text(place)
+          .fontWeight(.semibold)
+          .lineLimit(1)
       }
-      Spacer(minLength: 4)
+      Spacer(minLength: 6)
       if showsSnow, let snow = entry.snowType {
-        Image(systemName: snow.iconName)
-          .accessibilityLabel(snow.title)
+        if showsSnowName {
+          Text(snow.shortTitle)
+            .lineLimit(1)
+        } else {
+          Image(systemName: snow.iconName)
+            .accessibilityLabel(snow.title)
+        }
       }
-      if let temperature = entry.temperatureText {
-        Text(temperature).fontWeight(.semibold).monospacedDigit()
+      if let temperature = entry.temperatureDisplayText {
+        Text(temperature)
+          .fontWeight(.semibold)
+          .monospacedDigit()
+          .foregroundStyle(.primary)
       }
     }
-    .font(.caption2)
+    .font(.caption)
     .foregroundStyle(.secondary)
+  }
+}
+
+/// A fact about the wax, set in a capsule so it reads as a value rather
+/// than part of the sentence around it.
+private struct Badge<Content: View>: View {
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    HStack(spacing: 3) { content }
+      .font(.caption2.weight(.semibold))
+      .monospacedDigit()
+      .lineLimit(1)
+      .padding(.horizontal, 7)
+      .padding(.vertical, 3)
+      .background(.fill.tertiary, in: .capsule)
+      .fixedSize()
+  }
+}
+
+/// "−8° → −3°": the pick's published range for today's snow, from cold
+/// to warm, or one temperature for a single-point wax.
+private struct RangeBadge: View {
+  let entry: WaxEntry
+  let range: TempRangeC
+
+  var body: some View {
+    let ends = entry.rangeEnds(range)
+    Badge {
+      Text(verbatim: ends.from)
+      if let to = ends.to {
+        Image(systemName: "arrow.right")
+          .font(.system(size: 7, weight: .heavy))
+          .foregroundStyle(.secondary)
+        Text(verbatim: to)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: entry.rangeText(range)))
+  }
+}
+
+/// "+ KX20": the base layer to lay down first.
+private struct PrepBadge: View {
+  let advice: PreparationAdvice
+
+  var body: some View {
+    if let product = advice.product {
+      Badge {
+        Image(systemName: "plus")
+          .font(.system(size: 7, weight: .heavy))
+          .foregroundStyle(.secondary)
+        Text(verbatim: product.code)
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(advice.title)
+    }
+  }
+}
+
+/// The badges under a pick: its range, and the base when one is advised.
+private struct PickBadges: View {
+  let entry: WaxEntry
+  let pick: DomainPick
+  let top: WaxRecommendation
+  /// Narrow layouts have room for one badge; the base matters more.
+  var maxCount = 2
+  /// True where the widget is big enough for a separate tap target on the base layer.
+  var linksToDetail = false
+
+  var body: some View {
+    HStack(spacing: 4) {
+      if let prep = pick.preparation, let base = prep.product {
+        if maxCount > 1 { RangeBadge(entry: entry, range: top.matchedRange) }
+        if linksToDetail {
+          Link(destination: base.appURL) { PrepBadge(advice: prep) }
+        } else {
+          PrepBadge(advice: prep)
+        }
+      } else {
+        RangeBadge(entry: entry, range: top.matchedRange)
+      }
+    }
+  }
+}
+
+/// A fixed-width slot that a container stands in, bottom-aligned and
+/// centred, so a slim tube and a wide tin leave text in the same place.
+private struct IconColumn: View {
+  let product: WaxProduct
+  let width: CGFloat
+  let height: CGFloat
+
+  var body: some View {
+    WaxIcon(product: product)
+      .frame(width: min(width, height * WaxIcon.aspect(for: product)), height: height)
+      .frame(width: width, height: height, alignment: .bottom)
+      .accessibilityHidden(true)
   }
 }
 
@@ -107,29 +241,80 @@ private struct ConditionsLine: View {
 private struct NoMatch: View {
   var body: some View {
     Text("Widget_NoMatch")
-      .font(.caption2)
+      .font(.caption)
       .foregroundStyle(.secondary)
       .multilineTextAlignment(.center)
   }
 }
 
-/// A row of small containers for the runners-up.
+/// The runners-up as small containers with their codes. Where the widget
+/// is big enough to tap one precisely, each opens that wax's details.
 private struct AlternativesRow: View {
   let products: [WaxProduct]
   var iconHeight: CGFloat = 22
+  var linksToDetail = false
 
   var body: some View {
-    HStack(spacing: 8) {
+    HStack(spacing: 10) {
       ForEach(products) { product in
-        HStack(spacing: 3) {
-          WaxIcon(product: product)
-            .frame(width: iconHeight * 0.75, height: iconHeight)
-          Text(verbatim: product.code)
-            .font(.caption2.weight(.semibold))
-            .lineLimit(1)
+        if linksToDetail {
+          Link(destination: product.appURL) { item(product) }
+        } else {
+          item(product)
         }
       }
     }
+  }
+
+  private func item(_ product: WaxProduct) -> some View {
+    HStack(spacing: 4) {
+      IconColumn(product: product, width: iconHeight * 0.7, height: iconHeight)
+      Text(verbatim: product.code)
+        .font(.caption.weight(.semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+        .fixedSize(horizontal: true, vertical: false)
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: "\(product.code), \(product.name)"))
+  }
+}
+
+/// "Lay down KX20 first", with the reason underneath.
+private struct PrepLine: View {
+  let advice: PreparationAdvice
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Text(advice.title)
+        .font(.caption.weight(.semibold))
+      Text(advice.detail)
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .lineLimit(2)
+    }
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// Code over name: the two lines that identify the pick everywhere.
+private struct WaxTitle: View {
+  let product: WaxProduct
+  var codeFont: Font = .title3
+  var nameFont: Font = .caption
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text(verbatim: product.code)
+        .font(codeFont.weight(.bold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+      Text(product.name)
+        .font(nameFont)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+    }
+    .accessibilityElement(children: .combine)
   }
 }
 
@@ -141,9 +326,9 @@ private struct SmallWaxView: View {
   var body: some View {
     let domains = entry.domains(roomForTwo: entry.choice == .both)
 
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: 0) {
       ConditionsLine(entry: entry, showsSnow: domains.count == 1)
-
+      Spacer(minLength: 8)
       if domains.count == 1, let domain = domains.first {
         single(domain)
       } else {
@@ -152,47 +337,39 @@ private struct SmallWaxView: View {
             column(domain)
           }
         }
-        .frame(maxHeight: .infinity, alignment: .bottom)
       }
     }
   }
 
   @ViewBuilder
   private func single(_ domain: WaxDomain) -> some View {
-    DomainLabel(domain: domain)
-
-    if let top = entry.pick(for: domain)?.top {
-      HStack(alignment: .bottom, spacing: 8) {
-        WaxIcon(product: top.product)
-          .frame(width: 46, height: 76)
-        VStack(alignment: .leading, spacing: 1) {
-          Text(verbatim: top.product.code)
-            .font(.title3.weight(.bold))
-            .minimumScaleFactor(0.7)
-          Text(top.product.name)
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .lineLimit(2)
+    if let pick = entry.pick(for: domain), let top = pick.top {
+      HStack(alignment: .bottom, spacing: 10) {
+        IconColumn(product: top.product, width: 42, height: 70)
+        VStack(alignment: .leading, spacing: 5) {
+          DomainLabel(domain: domain)
+          WaxTitle(product: top.product, codeFont: .title2)
+          PickBadges(entry: entry, pick: pick, top: top, maxCount: 1)
         }
-        .lineLimit(1)
       }
-      .frame(maxHeight: .infinity, alignment: .bottom)
     } else {
-      NoMatch().frame(maxWidth: .infinity, maxHeight: .infinity)
+      VStack(alignment: .leading, spacing: 6) {
+        DomainLabel(domain: domain)
+        NoMatch()
+      }
     }
   }
 
   private func column(_ domain: WaxDomain) -> some View {
-    VStack(spacing: 3) {
+    VStack(spacing: 4) {
       if let top = entry.pick(for: domain)?.top {
-        WaxIcon(product: top.product)
-          .frame(height: 60)
+        IconColumn(product: top.product, width: 48, height: 60)
         Text(verbatim: top.product.code)
-          .font(.subheadline.weight(.bold))
+          .font(.headline.weight(.bold))
           .lineLimit(1)
           .minimumScaleFactor(0.7)
       } else {
-        NoMatch().frame(height: 60)
+        NoMatch().frame(height: 80)
       }
       DomainLabel(domain: domain)
     }
@@ -208,13 +385,13 @@ private struct MediumWaxView: View {
   var body: some View {
     let domains = entry.domains(roomForTwo: true)
 
-    VStack(alignment: .leading, spacing: 10) {
-      ConditionsLine(entry: entry)
-
+    VStack(alignment: .leading, spacing: 0) {
+      ConditionsLine(entry: entry, showsSnowName: true)
+      Spacer(minLength: 8)
       if domains.count == 1, let domain = domains.first {
         hero(domain)
       } else {
-        HStack(alignment: .top, spacing: 0) {
+        HStack(alignment: .bottom, spacing: 0) {
           ForEach(Array(domains.enumerated()), id: \.element) { index, domain in
             if index > 0 {
               Divider().padding(.horizontal, 12)
@@ -226,98 +403,52 @@ private struct MediumWaxView: View {
     }
   }
 
+  @ViewBuilder
   private func hero(_ domain: WaxDomain) -> some View {
-    let pick = entry.pick(for: domain)
-    return HStack(alignment: .center, spacing: 14) {
-      if let top = pick?.top {
-        IconColumn(product: top.product, width: 64, height: 96)
-
-        VStack(alignment: .leading, spacing: 3) {
+    if let pick = entry.pick(for: domain), let top = pick.top {
+      HStack(alignment: .bottom, spacing: 14) {
+        IconColumn(product: top.product, width: 58, height: 92)
+        VStack(alignment: .leading, spacing: 6) {
           DomainLabel(domain: domain)
-          Text(verbatim: top.product.code)
-            .font(.title3.weight(.bold))
-          Text(top.product.name)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-          if let prep = pick?.preparation {
-            PrepLine(advice: prep)
-          } else if let alternatives = pick?.alternatives, !alternatives.isEmpty {
-            AlternativesRow(products: Array(alternatives.prefix(3)))
-              .padding(.top, 4)
+          WaxTitle(product: top.product, codeFont: .title2, nameFont: .subheadline)
+          HStack(spacing: 10) {
+            PickBadges(entry: entry, pick: pick, top: top)
+            if pick.preparation?.product == nil, !pick.alternatives.isEmpty {
+              AlternativesRow(products: Array(pick.alternatives.prefix(2)), iconHeight: 18)
+            }
           }
         }
         Spacer(minLength: 0)
-      } else {
-        NoMatch().frame(maxWidth: .infinity, maxHeight: .infinity)
+      }
+    } else {
+      VStack(alignment: .leading, spacing: 6) {
+        DomainLabel(domain: domain)
+        NoMatch()
       }
     }
-    .frame(maxHeight: .infinity)
   }
 
-  /// One half of the grip-and-glide layout, built on the same grid as the
-  /// other half so their texts line up.
+  /// One half of the grip-and-glide layout, on the same grid as the other
+  /// half so their lines sit level.
   private func card(_ domain: WaxDomain) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
-      DomainLabel(domain: domain)
-
-      if let top = entry.pick(for: domain)?.top {
-        HStack(alignment: .center, spacing: 10) {
-          IconColumn(product: top.product, width: 40, height: 66)
-          VStack(alignment: .leading, spacing: 1) {
-            Text(verbatim: top.product.code)
-              .font(.headline.weight(.bold))
-              .lineLimit(1)
-              .minimumScaleFactor(0.7)
-            Text(top.product.name)
-              .font(.caption2)
-              .foregroundStyle(.secondary)
-              .lineLimit(2)
-          }
-          Spacer(minLength: 0)
+    HStack(alignment: .bottom, spacing: 10) {
+      if let pick = entry.pick(for: domain), let top = pick.top {
+        IconColumn(product: top.product, width: 40, height: 74)
+        VStack(alignment: .leading, spacing: 5) {
+          DomainLabel(domain: domain)
+          WaxTitle(product: top.product)
+          PickBadges(entry: entry, pick: pick, top: top, maxCount: 1)
         }
-        .frame(maxHeight: .infinity)
       } else {
-        NoMatch().frame(maxWidth: .infinity, maxHeight: .infinity)
+        VStack(alignment: .leading, spacing: 6) {
+          DomainLabel(domain: domain)
+          NoMatch()
+        }
       }
+      Spacer(minLength: 0)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .frame(maxWidth: .infinity, alignment: .leading)
     .foregroundStyle(.primary)
-  }
-}
-
-/// A fixed-width slot that a container stands in, bottom-aligned and
-/// centred, so a slim tube and a wide tin leave text in the same place.
-private struct IconColumn: View {
-  let product: WaxProduct
-  let width: CGFloat
-  let height: CGFloat
-
-  var body: some View {
-    WaxIcon(product: product)
-      .frame(width: min(width, height * WaxIcon.aspect(for: product)), height: height)
-      .frame(width: width, height: height, alignment: .bottom)
-  }
-}
-
-/// "Lay down KX20 first", with the reason underneath.
-private struct PrepLine: View {
-  let advice: PreparationAdvice
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 1) {
-      Label {
-        Text(advice.title)
-      } icon: {
-        Image(systemName: "square.stack.3d.down.forward")
-      }
-      .font(.caption2.weight(.semibold))
-      Text(advice.detail)
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .lineLimit(2)
-    }
-    .padding(.top, 4)
   }
 }
 
@@ -329,58 +460,100 @@ private struct LargeWaxView: View {
   var body: some View {
     let domains = entry.domains(roomForTwo: true)
 
-    VStack(alignment: .leading, spacing: 12) {
-      ConditionsLine(entry: entry)
+    VStack(alignment: .leading, spacing: 14) {
+      ConditionsLine(entry: entry, showsSnowName: true)
 
       ForEach(Array(domains.enumerated()), id: \.element) { index, domain in
         if index > 0 { Divider() }
-        Link(destination: domain.appURL) {
-          section(domain, isOnly: domains.count == 1)
-        }
+        WaxSection(entry: entry, domain: domain, isOnly: domains.count == 1)
       }
     }
     .foregroundStyle(.primary)
   }
+}
 
-  private func section(_ domain: WaxDomain, isOnly: Bool) -> some View {
-    let pick = entry.pick(for: domain)
-    let iconHeight: CGFloat = isOnly ? 180 : 112
+/// One domain's pick with everything that goes with it, for the large and
+/// extra-large widgets. The pick opens the app on its domain; the base
+/// layer and each alternative open their own details.
+private struct WaxSection: View {
+  let entry: WaxEntry
+  let domain: WaxDomain
+  /// True when the section has the whole widget to itself.
+  let isOnly: Bool
+  var iconHeight: CGFloat?
 
-    return HStack(alignment: .center, spacing: 16) {
-      if let top = pick?.top {
-        IconColumn(product: top.product, width: isOnly ? 120 : 80, height: iconHeight)
+  var body: some View {
+    let iconHeight = self.iconHeight ?? (isOnly ? 176 : 112)
 
-        VStack(alignment: .leading, spacing: 4) {
-          DomainLabel(domain: domain)
-          Text(top.product.name)
-            .font(isOnly ? .title2.weight(.bold) : .headline)
-            .lineLimit(2)
-          Text(verbatim: "\(top.product.code) · \(top.product.kindDisplay)")
-            .font(.caption)
-            .foregroundStyle(.secondary)
+    HStack(alignment: .center, spacing: 18) {
+      if let pick = entry.pick(for: domain), let top = pick.top {
+        Link(destination: domain.appURL) {
+          IconColumn(product: top.product, width: iconHeight * 0.66, height: iconHeight)
+        }
 
-          if let prep = pick?.preparation {
-            PrepLine(advice: prep)
+        VStack(alignment: .leading, spacing: 8) {
+          Link(destination: domain.appURL) {
+            VStack(alignment: .leading, spacing: 4) {
+              DomainLabel(domain: domain)
+              WaxTitle(
+                product: top.product, codeFont: isOnly ? .largeTitle : .title,
+                nameFont: isOnly ? .headline.weight(.regular) : .subheadline)
+            }
           }
 
-          if let alternatives = pick?.alternatives, !alternatives.isEmpty {
-            Text("Also works")
-              .font(.caption2.weight(.semibold))
-              .textCase(.uppercase)
-              .foregroundStyle(.secondary)
-              .padding(.top, 6)
-            AlternativesRow(products: alternatives, iconHeight: isOnly ? 30 : 24)
+          PickBadges(entry: entry, pick: pick, top: top, linksToDetail: true)
+
+          if isOnly, let prep = pick.preparation, let base = prep.product {
+            Link(destination: base.appURL) { PrepLine(advice: prep) }
+          }
+
+          if !pick.alternatives.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+              Eyebrow(title: "Also works")
+              AlternativesRow(products: pick.alternatives, iconHeight: isOnly ? 28 : 22, linksToDetail: true)
+            }
+            .padding(.top, 2)
           }
         }
         Spacer(minLength: 0)
       } else {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 6) {
           DomainLabel(domain: domain)
-          NoMatch().frame(maxWidth: .infinity, maxHeight: .infinity)
+          NoMatch()
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+  }
+}
+
+// MARK: - Extra large (iPad)
+
+/// The iPad's widest widget: grip and glide side by side, each with the
+/// room the large widget gives a single wax.
+private struct ExtraLargeWaxView: View {
+  let entry: WaxEntry
+
+  var body: some View {
+    let domains = entry.domains(roomForTwo: true)
+
+    VStack(alignment: .leading, spacing: 16) {
+      ConditionsLine(entry: entry, showsSnowName: true)
+
+      HStack(alignment: .center, spacing: 0) {
+        ForEach(Array(domains.enumerated()), id: \.element) { index, domain in
+          if index > 0 {
+            Divider().padding(.horizontal, 18)
+          }
+          WaxSection(
+            entry: entry, domain: domain, isOnly: domains.count == 1,
+            iconHeight: domains.count == 1 ? 190 : 148)
+        }
+      }
+      .frame(maxHeight: .infinity)
+    }
+    .foregroundStyle(.primary)
   }
 }
 
@@ -392,8 +565,17 @@ private struct InlineWaxView: View {
   var body: some View {
     let codes = entry.domains(roomForTwo: entry.choice == .both)
       .compactMap { entry.pick(for: $0)?.top?.product.code }
-    let parts = [codes.joined(separator: " / "), entry.temperatureText].compactMap { $0 }
-    Text(verbatim: parts.joined(separator: " · "))
+    let codeText = codes.isEmpty ? nil : codes.joined(separator: " / ")
+    let parts = [codeText, entry.temperatureDisplayText].compactMap { $0 }
+    Label {
+      if parts.isEmpty {
+        Text("Widget_NoMatch")
+      } else {
+        Text(verbatim: parts.joined(separator: " · "))
+      }
+    } icon: {
+      Image(systemName: entry.snowType?.iconName ?? "snowflake")
+    }
   }
 }
 
@@ -402,18 +584,57 @@ private struct CircularWaxView: View {
 
   var body: some View {
     let domain = entry.domains(roomForTwo: false).first ?? .grip
+    if let top = entry.pick(for: domain)?.top, let temperature = entry.temperatureC {
+      gauge(domain: domain, top: top, temperature: temperature)
+    } else {
+      plain(domain: domain)
+    }
+  }
+
+  /// The ring is the pick's range for today's snow and the dot is today's
+  /// temperature in it: at a glance, whether the wax is comfortably in its
+  /// range or near an edge where the next grade over is worth carrying.
+  private func gauge(domain: WaxDomain, top: WaxRecommendation, temperature: Int) -> some View {
+    let range = top.matchedRange
+    let lo = Double(min(range.min, temperature))
+    let hi = Double(max(range.max, temperature))
+    let bounds = lo == hi ? (lo - 1)...(hi + 1) : lo...hi
+
+    return Gauge(value: Double(temperature), in: bounds) {
+      DomainGlyph(domain: domain, size: 11)
+    } currentValueLabel: {
+      VStack(spacing: -1) {
+        Text(verbatim: top.product.code)
+          .font(.system(.body, design: .rounded).weight(.bold))
+          .minimumScaleFactor(0.5)
+          .lineLimit(1)
+        Text(verbatim: entry.temperatureDegreesText ?? "")
+          .font(.system(size: 9, weight: .medium))
+          .monospacedDigit()
+          .lineLimit(1)
+      }
+    }
+    .gaugeStyle(.accessoryCircular)
+    .widgetAccentable()
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: "\(domain.title): \(top.product.code), \(top.product.name)"))
+    .accessibilityValue(
+      Text(verbatim: [entry.temperatureDisplayText, entry.rangeText(range)].compactMap { $0 }.joined(separator: ", ")))
+  }
+
+  private func plain(domain: WaxDomain) -> some View {
     ZStack {
       AccessoryWidgetBackground()
       VStack(spacing: 0) {
-        DomainGlyph(domain: domain)
-          .frame(width: 12, height: 12)
+        DomainGlyph(domain: domain, size: 11)
         Text(verbatim: entry.pick(for: domain)?.top?.product.code ?? "–")
           .font(.system(.body, design: .rounded).weight(.bold))
           .minimumScaleFactor(0.5)
           .lineLimit(1)
-        if let temperature = entry.temperatureText {
+        if let temperature = entry.temperatureDegreesText {
           Text(verbatim: temperature)
             .font(.system(size: 10, weight: .medium))
+            .monospacedDigit()
         }
       }
       .padding(4)
@@ -430,27 +651,61 @@ private struct RectangularWaxView: View {
 
     VStack(alignment: .leading, spacing: 1) {
       ForEach(domains, id: \.self) { domain in
-        HStack(spacing: 4) {
-          DomainGlyph(domain: domain).frame(width: 12, height: 12)
+        HStack(spacing: 6) {
+          DomainGlyph(domain: domain, size: 13)
+            .frame(width: 8)
           if let top = entry.pick(for: domain)?.top {
             Text(verbatim: top.product.code).fontWeight(.bold)
             Text(top.product.name).foregroundStyle(.secondary)
           } else {
-            Text("–")
+            Text(verbatim: "–")
           }
         }
+        .font(.headline)
         .lineLimit(1)
+        .widgetAccentable()
       }
-      if domains.count == 1 {
-        ConditionsLine(entry: entry)
-      } else if let temperature = entry.temperatureText {
-        Text(verbatim: [entry.placeName, temperature].compactMap { $0 }.joined(separator: " · "))
-          .font(.caption2)
-          .foregroundStyle(.secondary)
+
+      if domains.count == 1, let domain = domains.first, let pick = entry.pick(for: domain), let top = pick.top {
+        // The range as plain text: badges don't belong on the lock screen.
+        Text(verbatim: rangeLine(top: top, prep: pick.preparation))
+          .font(.caption)
+          .monospacedDigit()
+          .lineLimit(1)
       }
+
+      HStack(spacing: 4) {
+        if let place = entry.placeName {
+          Text(place)
+            .lineLimit(1)
+        }
+        if entry.placeName != nil, entry.snowType != nil || entry.temperatureDisplayText != nil {
+          Text(verbatim: "·")
+        }
+        if let snow = entry.snowType {
+          Image(systemName: snow.iconName)
+            .imageScale(.small)
+            .accessibilityLabel(snow.title)
+        }
+        if let temperature = entry.temperatureDisplayText {
+          Text(verbatim: temperature)
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize()
+        }
+      }
+      .font(.caption)
+      .foregroundStyle(.secondary)
     }
-    .font(.caption)
-    .widgetAccentable()
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// "−8° → −3° · + KX20"
+  private func rangeLine(top: WaxRecommendation, prep: PreparationAdvice?) -> String {
+    let ends = entry.rangeEnds(top.matchedRange)
+    let range = ends.to.map { "\(ends.from) → \($0)" } ?? ends.from
+    guard let base = prep?.product else { return range }
+    return "\(range) · + \(base.code)"
   }
 }
 
@@ -481,7 +736,14 @@ private struct WidgetMessage: View {
 
   var body: some View {
     switch family {
-    case .accessoryInline, .accessoryCircular, .accessoryRectangular:
+    case .accessoryCircular:
+      ZStack {
+        AccessoryWidgetBackground()
+        Image(systemName: symbol)
+          .font(.title3)
+      }
+      .accessibilityLabel(text)
+    case .accessoryInline, .accessoryRectangular:
       Label(text, systemImage: symbol)
         .font(.caption)
     default:

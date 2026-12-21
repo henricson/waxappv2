@@ -7,6 +7,7 @@ struct WaxSelectionView: View {
 
   @State private var expandedSeries: Set<String> = []
   @State private var domainFilter: DomainFilter = .all
+  @State private var detailProduct: WaxProduct?
 
   private enum DomainFilter: Hashable, CaseIterable {
     case all
@@ -79,6 +80,12 @@ struct WaxSelectionView: View {
     }
     .background(Color(.systemGroupedBackground))
     .navigationTitle("Wax library")
+    #if os(iOS)
+      .navigationBarTitleDisplayMode(.inline)
+    #endif
+    .sheet(item: $detailProduct) { product in
+      WaxDetailView(product: product)
+    }
     .safeAreaInset(edge: .top) {
       filterBar
     }
@@ -119,6 +126,9 @@ struct WaxSelectionView: View {
     let isExpanded = expandedSeries.contains(series.id)
 
     if store.isSelected(series: series) {
+      Divider()
+        .padding(.top, 10)
+
       Button {
         withAnimation(.snappy) {
           if isExpanded {
@@ -128,28 +138,32 @@ struct WaxSelectionView: View {
           }
         }
       } label: {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
           let shown = products.count { store.isSelected($0) }
           Text("\(shown) of \(products.count) shown")
+          Spacer(minLength: 0)
           Image(systemName: "chevron.right")
+            .font(.caption.weight(.semibold))
             .rotationEffect(.degrees(isExpanded ? 90 : 0))
         }
-        .font(.caption.weight(.medium))
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(.footnote.weight(.medium))
+        .foregroundStyle(.tint)
         .padding(.top, 10)
-        .padding(.leading, 84)
         .contentShape(.rect)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(.tactileCard(scale: 0.99))
 
       if isExpanded {
-        VStack(spacing: 2) {
+        VStack(spacing: 0) {
           ForEach(products) { product in
             productRow(product)
+            if product.id != products.last?.id {
+              Divider()
+                .padding(.leading, 44)
+            }
           }
         }
-        .padding(.top, 8)
+        .padding(.top, 6)
         .transition(.opacity.combined(with: .move(edge: .top)))
       }
     }
@@ -160,7 +174,26 @@ struct WaxSelectionView: View {
   private func productRow(_ product: WaxProduct) -> some View {
     let isSelected = store.isSelected(product)
 
-    return Button {
+    return HStack(spacing: 4) {
+      selectionButton(product, isSelected: isSelected)
+
+      Button {
+        detailProduct = product
+      } label: {
+        Image(systemName: "info.circle")
+          .font(.body)
+          .foregroundStyle(.tint)
+          .frame(width: 36, height: 44)
+          .contentShape(.rect)
+      }
+      .buttonStyle(.tactileCard(scale: 0.9))
+      .accessibilityLabel("Details for \(product.code)")
+      .accessibilityIdentifier("productDetail_\(product.id)")
+    }
+  }
+
+  private func selectionButton(_ product: WaxProduct, isSelected: Bool) -> some View {
+    Button {
       withAnimation(.snappy) {
         store.setSelected(!isSelected, for: product)
       }
@@ -192,7 +225,7 @@ struct WaxSelectionView: View {
       .padding(.vertical, 5)
       .contentShape(.rect)
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.tactileCard(scale: 0.99))
   }
 }
 

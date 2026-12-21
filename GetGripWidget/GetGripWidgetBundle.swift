@@ -23,7 +23,9 @@ struct WaxWidget: Widget {
     .configurationDisplayName("Wax of the Day")
     .description("Widget_Description")
     .supportedFamilies([
-      .systemSmall, .systemMedium, .systemLarge,
+      // The extra-large sizes are iPad only: side by side when wide,
+      // stacked when tall.
+      .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge, .systemExtraLargePortrait,
       .accessoryInline, .accessoryCircular, .accessoryRectangular,
     ])
   }
@@ -48,4 +50,31 @@ struct WaxWidget: Widget {
 } timeline: {
   WaxEntry.sample(choice: .automatic)
   WaxEntry.sample(choice: .glide)
+}
+
+#Preview("Extra large", as: .systemExtraLarge) {
+  WaxWidget()
+} timeline: {
+  WaxEntry.sample(choice: .automatic)
+  WaxEntry.sample(choice: .grip)
+}
+
+#Preview("Circular", as: .accessoryCircular) {
+  WaxWidget()
+} timeline: {
+  WaxEntry.sample(choice: .automatic)
+  WaxEntry.sample(choice: .glide)
+}
+
+#Preview("Rectangular", as: .accessoryRectangular) {
+  WaxWidget()
+} timeline: {
+  WaxEntry.sample(choice: .automatic)
+  WaxEntry.sample(choice: .both)
+}
+
+#Preview("Inline", as: .accessoryInline) {
+  WaxWidget()
+} timeline: {
+  WaxEntry.sample(choice: .automatic)
 }

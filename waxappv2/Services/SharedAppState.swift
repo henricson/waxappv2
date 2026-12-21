@@ -144,3 +144,21 @@ extension WaxDomain {
     self.init(rawValue: value)
   }
 }
+
+extension WaxProduct {
+  /// Deep link that opens the app on this wax's domain with its detail
+  /// sheet showing.
+  nonisolated var appURL: URL {
+    URL(string: "getgrip://open?domain=\(domain.rawValue)&wax=\(id)")!
+  }
+
+  /// The wax a deep link asks to show, if it names one the app knows.
+  nonisolated init?(appURL url: URL) {
+    guard url.scheme == "getgrip",
+      let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+        .queryItems?.first(where: { $0.name == "wax" })?.value,
+      let product = WaxCatalog.product(withID: id)
+    else { return nil }
+    self = product
+  }
+}

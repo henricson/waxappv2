@@ -21,6 +21,11 @@ final class WeatherStore {
   /// True once at least one fetch has succeeded for the current location.
   private(set) var hasLoadedWeather = false
 
+  /// True once any fetch has succeeded since launch. Unlike
+  /// `hasLoadedWeather` it survives a location change, so a refresh shows
+  /// a quiet "updating" note instead of blanking the recommendation.
+  private(set) var hasLoadedOnce = false
+
   private(set) var isFetching = false
 
   /// Name of the provider that supplied the current data, for attribution.
@@ -117,6 +122,7 @@ final class WeatherStore {
       sourceName = provider.sourceName
       fetchError = nil
       hasLoadedWeather = true
+      hasLoadedOnce = true
       logger.debug("Weather loaded: \(self.currentTemperature, format: .fixed(precision: 1))°C")
       return true
     } catch {

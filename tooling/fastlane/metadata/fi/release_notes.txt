@@ -1,8 +1,5 @@
-• Pitovoide-, klisteri- ja luistosuositukset kymmenen päivän paikallisesta säästä
-• Oikea pohja jokaiselle voiteelle: pohjaklisteri, pohjavoide tai luiston pohjustus
-• Luistolle tehdyt lumivalinnat: uusi, hienojakoinen, karkea ja märkä lumi
-• Koti- ja lukitusnäytön widgetit sijainnissasi tai valitsemallasi ladulla
-• Swix ja Rode, vain omistamasi voidesarjat
-• Suomessa helposti saatavat voiteet valittuina valmiiksi
-• Vedä lämpötilaa lasisen suurennuslasin alla ja näe valinnan muuttuvan aste asteelta
-• Tilaa kuukaudeksi tai vuodeksi, tai avaa GetGrip pysyvästi yhdellä ostolla
+• Voiteen lisätiedot: napauta mitä tahansa voidetta – suosituksesta, kaaviosta, voidevalikoimasta tai widgeteistä – nähdäksesi lämpötila-alueet lumityypeittäin ja vaiheittaiset levitysohjeet
+• Mukautuva asettelu iPadille ja leveämmille näytöille
+• Parannetut Koti- ja Lukitusnäytön widgetit, mukaan lukien iPadin Extra Large -koko ja lukitusnäytön lämpötila-aluemittari
+• Nopeampi käynnistys, joka näyttää viimeisimmät olosuhteet heti tuoreen sään latautuessa
+• Nyt saatavilla saksaksi, ranskaksi, italiaksi, tšekiksi, puolaksi, slovakiksi, venäjäksi ja japaniksi

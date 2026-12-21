@@ -95,7 +95,8 @@ struct PaywallView: View {
         } else if isSelectedPlanTrialEligible {
           Text("Start your 14-day free trial") + Text(verbatim: "\n") + Text("Then \(pricePerSelectedPeriod)")
         } else {
-          Text("\(pricePerSelectedPeriod) · Auto-renews \(selectedPlan == .yearly ? "yearly" : "monthly")")
+          let periodLabel = (selectedPlan == .yearly ? String(localized: "Yearly") : String(localized: "Monthly")).localizedLowercase
+          Text("\(pricePerSelectedPeriod) · Auto-renews \(periodLabel)")
         }
       }
       .font(.subheadline)
@@ -195,7 +196,7 @@ struct PaywallView: View {
           .background(.white, in: .capsule)
           .contentShape(.capsule)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tactileCard)
         .disabled(storeManager.isPurchasing || storeManager.hasAccess)
         .accessibilityIdentifier("subscribeButton")
 
@@ -227,6 +228,8 @@ struct PaywallView: View {
         if let privacyPolicyURL { Link("Privacy Policy", destination: privacyPolicyURL) }
       }
       .font(.caption)
+      .lineLimit(1)
+      .minimumScaleFactor(0.8)
       .foregroundStyle(.white.opacity(0.7))
 
       Text(

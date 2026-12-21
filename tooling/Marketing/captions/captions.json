@@ -6,6 +6,21 @@
     "the frame by tooling/scripts/frame-screenshots.py.",
     "Slide 01 also carries the app logo — see `showsLogo`."
   ],
+  "places": {
+    "en-US": "Holmenkollen, Oslo",
+    "no": "Holmenkollen, Oslo",
+    "sv": "Mora, Dalarna",
+    "fi": "Lahti",
+    "de-DE": "Seefeld, Tirol",
+    "fr-FR": "Les Rousses, Jura",
+    "fr-CA": "Mont-Sainte-Anne",
+    "it": "Val di Fiemme",
+    "cs": "Bedřichov, Jizerské hory",
+    "pl": "Jakuszyce",
+    "ja": "札幌・白旗山",
+    "ru": "Красногорск",
+    "sk": "Štrbské Pleso"
+  },
   "slides": [
     {
       "scene": "01-grip",
@@ -35,6 +50,42 @@
       "is": {
         "headline": "Réttur áburður, sjálfkrafa fundinn",
         "subhead": "Við lesum tíu daga veður þar sem þú gengur"
+      },
+      "de-DE": {
+        "headline": "Das richtige Wachs – automatisch",
+        "subhead": "Zehn Tage lokales Wetter für dich ausgewertet"
+      },
+      "fr-FR": {
+        "headline": "Le bon fart, calculé automatiquement",
+        "subhead": "Dix jours de météo locale analysés pour vous"
+      },
+      "fr-CA": {
+        "headline": "Le bon fart, calculé automatiquement",
+        "subhead": "Dix jours de météo locale analysés pour vous"
+      },
+      "it": {
+        "headline": "La sciolina giusta, in automatico",
+        "subhead": "Dieci giorni di meteo locale, letti per te"
+      },
+      "cs": {
+        "headline": "Správný vosk, vybraný automaticky",
+        "subhead": "Analyzujeme deset dní počasí tam, kde jezdíte"
+      },
+      "pl": {
+        "headline": "Właściwy smar, dobrany automatycznie",
+        "subhead": "Analizujemy 10 dni lokalnej pogody za Ciebie"
+      },
+      "ja": {
+        "headline": "最適なワックスを​自動で判定",
+        "subhead": "現地10日間の気象データを自動解析"
+      },
+      "ru": {
+        "headline": "Точная смазка — автоматически",
+        "subhead": "Анализ погоды за десять дней там, где вы катаетесь"
+      },
+      "sk": {
+        "headline": "Správny vosk, určený automaticky",
+        "subhead": "Vyhodnocujeme desať dní miestneho počasia"
       }
     },
     {
@@ -65,6 +116,42 @@
       "is": {
         "headline": "Bæði vax, klístur og rennsli",
         "subhead": "Festi og rennsli í einu appi"
+      },
+      "de-DE": {
+        "headline": "Hartwachs, Klister und Gleitwachs",
+        "subhead": "Steig- und Gleitwachs in einer App"
+      },
+      "fr-FR": {
+        "headline": "Fart solide, klister et glisse",
+        "subhead": "Retenue et glisse dans une seule app"
+      },
+      "fr-CA": {
+        "headline": "Fart solide, klister et glisse",
+        "subhead": "Retenue et glisse dans une seule app"
+      },
+      "it": {
+        "headline": "Sciolina, klister e scorrimento",
+        "subhead": "Tenuta e scorrimento in un'unica app"
+      },
+      "cs": {
+        "headline": "Tuhý vosk, klistr i parafín",
+        "subhead": "Odraz a skluz v jedné aplikaci"
+      },
+      "pl": {
+        "headline": "Smar twardy, klister i parafina",
+        "subhead": "Trzymanie i poślizg w jednej aplikacji"
+      },
+      "ja": {
+        "headline": "ハード・クリスター・​グライド対応",
+        "subhead": "グリップも滑走も、このアプリひとつで"
+      },
+      "ru": {
+        "headline": "Мазь, клистер и парафин",
+        "subhead": "Держание и скольжение в одном приложении"
+      },
+      "sk": {
+        "headline": "Tuhý vosk, klistr aj sklzný vosk",
+        "subhead": "Odraz aj sklz v jednej aplikácii"
       }
     },
     {
@@ -95,6 +182,42 @@
       "is": {
         "headline": "Tekur mið af aðstæðum á staðnum",
         "subhead": "Þíða, rigning og næturfrost breyta svarinu"
+      },
+      "de-DE": {
+        "headline": "Berücksichtigt lokale Bedingungen",
+        "subhead": "Tauwetter, Regen und Nachtfrost ändern das Ergebnis"
+      },
+      "fr-FR": {
+        "headline": "Adapté aux conditions locales",
+        "subhead": "Redoux, pluie et regel nocturne changent la donne"
+      },
+      "fr-CA": {
+        "headline": "Adapté aux conditions locales",
+        "subhead": "Redoux, pluie et gel nocturne changent la donne"
+      },
+      "it": {
+        "headline": "Tiene conto delle condizioni locali",
+        "subhead": "Disgelo, pioggia e gelate notturne cambiano la scelta"
+      },
+      "cs": {
+        "headline": "Zohledňuje místní podmínky",
+        "subhead": "Obleva, déšť i noční mráz mění volbu vosku"
+      },
+      "pl": {
+        "headline": "Uwzględnia lokalne warunki",
+        "subhead": "Odwilż, deszcz i nocny mróz zmieniają wybór"
+      },
+      "ja": {
+        "headline": "現地の雪質変化まで考慮",
+        "subhead": "融雪・雨・夜間の再凍結を反映"
+      },
+      "ru": {
+        "headline": "Учитывает местные условия",
+        "subhead": "Оттепель, дождь и ночной мороз меняют выбор"
+      },
+      "sk": {
+        "headline": "Započítava miestne podmienky",
+        "subhead": "Odmäk, dážď aj nočný mráz menia výber"
       }
     },
     {
@@ -124,6 +247,42 @@
       "is": {
         "headline": "Háþróað snjóreiknirit",
         "subhead": "Snjógerðin fundin út frá veðri dagsins og síðustu tíu daga"
+      },
+      "de-DE": {
+        "headline": "Fortschrittlicher Schnee-Algorithmus",
+        "subhead": "Schneeart aus aktuellem Wetter und den letzten zehn Tagen"
+      },
+      "fr-FR": {
+        "headline": "Algorithme neige avancé",
+        "subhead": "Type de neige déduit de la météo du jour et des dix derniers jours"
+      },
+      "fr-CA": {
+        "headline": "Algorithme de neige avancé",
+        "subhead": "Type de neige déduit de la météo du jour et des dix derniers jours"
+      },
+      "it": {
+        "headline": "Algoritmo neve avanzato",
+        "subhead": "Tipo di neve calcolato dal meteo di oggi e degli ultimi dieci giorni"
+      },
+      "cs": {
+        "headline": "Pokročilý algoritmus sněhu",
+        "subhead": "Typ sněhu určený z dnešního i desetidenního počasí"
+      },
+      "pl": {
+        "headline": "Zaawansowany algorytm śniegu",
+        "subhead": "Typ śniegu wyznaczany z dzisiejszej pogody i ostatnich 10 dni"
+      },
+      "ja": {
+        "headline": "高度な雪質解析​アルゴリズム",
+        "subhead": "今日と過去10日間の天気から雪質を推定"
+      },
+      "ru": {
+        "headline": "Точный алгоритм оценки снега",
+        "subhead": "Тип снега определяется по погоде сегодня и за 10 дней"
+      },
+      "sk": {
+        "headline": "Pokročilý algoritmus snehu",
+        "subhead": "Typ snehu určený z dnešného počasia a posledných desiatich dní"
       }
     },
     {
@@ -151,6 +310,42 @@
       "is": {
         "headline": "Veldu áburðinn sem þú átt",
         "subhead": "Swix og Rode, festi og rennsli"
+      },
+      "de-DE": {
+        "headline": "Wähle das Wachs, das du besitzt",
+        "subhead": "Swix und Rode, Steig- und Gleitwachs"
+      },
+      "fr-FR": {
+        "headline": "Choisissez les farts que vous avez",
+        "subhead": "Swix et Rode, retenue et glisse"
+      },
+      "fr-CA": {
+        "headline": "Choisissez les farts sous la main",
+        "subhead": "Swix et Rode, retenue et glisse"
+      },
+      "it": {
+        "headline": "Scegli le scioline che possiedi",
+        "subhead": "Swix e Rode, tenuta e scorrimento"
+      },
+      "cs": {
+        "headline": "Vyberte vosky, které máte doma",
+        "subhead": "Swix a Rode, na odraz i skluz"
+      },
+      "pl": {
+        "headline": "Wybierz smary, które masz",
+        "subhead": "Swix i Rode — trzymanie i poślizg"
+      },
+      "ja": {
+        "headline": "手持ちのワックスから提案",
+        "subhead": "Swix・Rodeのグリップ＆グライドに対応"
+      },
+      "ru": {
+        "headline": "Выберите смазки из своего набора",
+        "subhead": "Swix и Rode — держание и скольжение"
+      },
+      "sk": {
+        "headline": "Vyberte si vosky, ktoré máte",
+        "subhead": "Swix a Rode, na odraz aj na sklz"
       }
     },
     {
@@ -178,6 +373,42 @@
       "is": {
         "headline": "Skoðaðu aðstæður í brautinni",
         "subhead": "Hvar sem er – áður en þú ferð"
+      },
+      "de-DE": {
+        "headline": "Bedingungen auf der Loipe prüfen",
+        "subhead": "Überall – schon vor dem Start"
+      },
+      "fr-FR": {
+        "headline": "Vérifiez les conditions sur les pistes",
+        "subhead": "N’importe où — avant de partir"
+      },
+      "fr-CA": {
+        "headline": "Vérifiez les conditions en sentier",
+        "subhead": "N’importe où — avant de partir"
+      },
+      "it": {
+        "headline": "Controlla le condizioni in pista",
+        "subhead": "Ovunque – prima di partire"
+      },
+      "cs": {
+        "headline": "Zjistěte podmínky ve stopě",
+        "subhead": "Kdekoliv – ještě než vyrazíte"
+      },
+      "pl": {
+        "headline": "Sprawdź warunki na trasie",
+        "subhead": "W dowolnym miejscu — zanim ruszysz"
+      },
+      "ja": {
+        "headline": "コースの雪質を​事前チェック",
+        "subhead": "出発前に、どこでも地図から確認"
+      },
+      "ru": {
+        "headline": "Проверьте условия на трассе",
+        "subhead": "В любой точке — ещё до выхода из дома"
+      },
+      "sk": {
+        "headline": "Skontrolujte podmienky na trati",
+        "subhead": "Kdekoľvek – ešte pred odchodom"
       }
     }
   ]

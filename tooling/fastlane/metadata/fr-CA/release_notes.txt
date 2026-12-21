@@ -1,0 +1,5 @@
+• Fiches de farts détaillées : touchez n’importe quel fart — depuis la recommandation, le graphique, la bibliothèque ou les widgets — pour voir les plages de température par type de neige et les étapes d’application
+• Mise en page adaptative conçue pour l’iPad et les grands écrans
+• Widgets améliorés pour l’écran d’accueil et l’écran verrouillé, incluant le format Extra Large sur iPad et les jauges de température sur l’écran verrouillé
+• Démarrage plus rapide affichant tout de suite les conditions récentes pendant le chargement de la météo
+• Maintenant offert en français, allemand, italien, tchèque, polonais, slovaque, russe et japonais

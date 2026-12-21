@@ -95,13 +95,16 @@ struct DomainGlyph: View {
   /// Set when the glyph must match a label's text exactly; a Label dims a
   /// custom icon view's inherited foreground on some backgrounds.
   var color: Color? = nil
+  /// Override the default 18 pt size when used at a smaller scale (e.g. widgets).
+  var size: CGFloat? = nil
 
-  @ScaledMetric(relativeTo: .subheadline) private var size: CGFloat = 18
+  @ScaledMetric(relativeTo: .subheadline) private var defaultSize: CGFloat = 18
 
   var body: some View {
+    let dimension = size ?? defaultSize
     DomainGlyphShape(domain: domain)
       .fill(color.map(AnyShapeStyle.init) ?? AnyShapeStyle(.foreground))
-      .frame(width: size, height: size)
+      .frame(width: dimension, height: dimension)
       .accessibilityHidden(true)
   }
 }

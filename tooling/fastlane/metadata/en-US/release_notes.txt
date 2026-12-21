@@ -1,8 +1,5 @@
-• Grip, klister and glide recommendations from ten days of local weather
-• The right base layer for each wax: klister base, base wax or glide base prep
-• Snow choices made for glide wax: new, fine-grained, coarse and wet
-• Home and Lock Screen widgets for where you are, or a trail you choose
-• Swix and Rode, with only the wax lines you own
-• A wax kit that's easy to buy where you live, ticked for you
-• Drag the temperature under a glass loupe to see the choice change degree by degree
-• Subscribe monthly or yearly, or unlock GetGrip for good with one purchase
+• Wax detail sheets: tap any wax — from the recommendation, chart, library or widgets — to view temperature ranges by snow type and step-by-step application guides
+• Adaptive layout designed for iPad and wider screens
+• Improved Home Screen and Lock Screen widgets, including iPad Extra Large and Lock Screen temperature-range gauges
+• Faster startup that shows recent conditions right away while fresh weather loads
+• Now available in German, French, Italian, Czech, Polish, Slovak, Russian and Japanese

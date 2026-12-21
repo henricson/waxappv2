@@ -1,0 +1,5 @@
+• Schede dettaglio sciolina: tocca qualsiasi sciolina — dal consiglio, dal grafico, dalla libreria o dai widget — per vedere gli intervalli di temperatura per tipo di neve e le guide passo passo all'applicazione
+• Layout adattivo progettato per iPad e schermi più ampi
+• Widget migliorati per schermata Home e schermata di blocco, inclusi i widget Extra Large su iPad e gli indicatori di temperatura sulla schermata di blocco
+• Avvio più rapido: mostra subito le condizioni recenti mentre si caricano i nuovi dati meteo
+• Ora disponibile in tedesco, francese, italiano, ceco, polacco, slovacco, russo e giapponese

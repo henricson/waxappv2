@@ -327,7 +327,7 @@ public nonisolated enum WaxRecommender {
         RecommendationFactor(
           kind: .snowType,
           detail: String(
-            localized: "Factor_Snow_Affinity \(conditions.snowType.title)"),
+            localized: "Factor_Snow_Affinity \(conditions.snowType.inlineTitle)"),
           impact: affinity
         ))
     }

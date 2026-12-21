@@ -1,0 +1,5 @@
+• Podrobnosti o voskoch: ťuknutím na ľubovoľný vosk — v odporúčaní, grafe, knižnici či widgetoch — zobrazíte teplotné rozsahy podľa typu snehu a návod na nanášanie krok za krokom
+• Prispôsobivé rozloženie navrhnuté pre iPad a širšie obrazovky
+• Vylepšené widgety na Plochu a Zamknutú obrazovku vrátane veľkosti Extra Large pre iPad a ukazovateľov teplotného rozsahu na Zamknutej obrazovke
+• Rýchlejšie spustenie, ktoré hneď zobrazí nedávne podmienky, kým sa načíta aktuálne počasie
+• Teraz dostupné aj v nemčine, francúzštine, taliančine, češtine, poľštine, slovenčine, ruštine a japončine

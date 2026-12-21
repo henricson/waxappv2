@@ -203,7 +203,13 @@ struct AboutView: View {
         }
       }
       Link(destination: URL(string: "https://www.squarewave.no")!) {
-        Text("Square Wave AS")
+        HStack {
+          Text("Square Wave AS")
+          Spacer()
+          Image(systemName: "arrow.up.right")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary)
+        }
       }
 
       Button {
@@ -221,10 +227,22 @@ struct AboutView: View {
   private var legalSection: some View {
     Section("Legal") {
       Link(destination: URL(string: "https://www.squarewave.no/apps/getgrip/terms")!) {
-        Text("Terms of Service")
+        HStack {
+          Text("Terms of Service")
+          Spacer()
+          Image(systemName: "arrow.up.right")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary)
+        }
       }
       Link(destination: URL(string: "https://www.squarewave.no/apps/getgrip/privacy")!) {
-        Text("Privacy Policy")
+        HStack {
+          Text("Privacy Policy")
+          Spacer()
+          Image(systemName: "arrow.up.right")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary)
+        }
       }
     }
   }

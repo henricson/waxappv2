@@ -65,7 +65,7 @@ struct SnowTypeButtons: View {
                 .accessibilityLabel(choice.title)
                 .accessibilityHint(choice.detail)
                 .accessibilityIdentifier("snowType_\(choice.id)")
-                .accessibilityAddTraits(choice.isSelected ? [.isSelected] : [])
+                .accessibilityAddTraits(choice.isSelected ? [.isButton, .isSelected] : [.isButton])
                 .onTapGesture {
                   centre(on: choice.id, animated: true)
                   select(choice)
@@ -105,6 +105,10 @@ struct SnowTypeButtons: View {
         }
       }
       .onAppear { if let selectedID { centre(on: selectedID, animated: false) } }
+      .onChange(of: geo.size.width) { _, _ in
+        guard !isScrolling, let selectedID else { return }
+        Task { centre(on: selectedID, animated: false) }
+      }
       // A change from outside — the location button, a place picked on the
       // map, the first weather — is centred after the chips it brings have
       // been laid out. The scroll view's idea of the centred chip can be

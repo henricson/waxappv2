@@ -175,6 +175,8 @@ struct Gantt: View {
   @Environment(RecommendationStore.self) private var recStore
 
   let selectedWaxes: [WaxProduct]
+  /// Called when a bar is tapped, to show that wax's details.
+  var onSelect: (WaxProduct) -> Void = { _ in }
 
   @State private var position = ScrollPosition(idType: Int.self)
   /// The temperature under the lens, fractional while the chart moves.
@@ -264,6 +266,12 @@ struct Gantt: View {
           // Only a drag that has come to rest sets the temperature.
           if phase == .idle, old == .decelerating || old == .interacting { commit(liveDegree) }
         }
+        .onChange(of: proxy.size.width) { _, _ in
+          guard isReady, !isUserScrolling else { return }
+          Task {
+            position.scrollTo(id: clamped(temperature), anchor: .center)
+          }
+        }
 
         playhead(height: height)
         TemperatureLens(temperature: liveTemperature)
@@ -301,6 +309,13 @@ struct Gantt: View {
       case .increment: recStore.effectiveTemperature = clamped(temperature + 1)
       case .decrement: recStore.effectiveTemperature = clamped(temperature - 1)
       @unknown default: break
+      }
+    }
+    // The chart is one adjustable element, so its bars can't be tapped
+    // with VoiceOver; the waxes under the line are offered as actions.
+    .accessibilityActions {
+      ForEach(placed.placements.filter { emphasis(for: $0.renderItem) != .other }) { task in
+        Button("Details for \(task.renderItem.code)") { onSelect(task.renderItem) }
       }
     }
   }
@@ -344,15 +359,9 @@ struct Gantt: View {
       .offset(
         x: (start - L.minTemp) * L.pxPerDegree,
         y: L.axisHeight + L.barsTopPadding + Double(task.row) * L.rowHeight + (L.rowHeight - L.barHeight) / 2)
-      .onTapGesture {
-        guard let range else { return }
-        // Tapping a bar brings its middle under the lens.
-        let middle = clamped(Int((Double(range.min + range.max) / 2).rounded()))
-        withAnimation(.smooth(duration: 0.45)) {
-          position.scrollTo(id: middle, anchor: .center)
-        }
-        recStore.effectiveTemperature = middle
-      }
+      // Tapping a bar opens the wax's details; scrolling is what moves
+      // the temperature.
+      .onTapGesture { onSelect(wax) }
       .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .leading)))
     }
     .animation(.smooth(duration: 0.35), value: snowType)
@@ -380,8 +389,13 @@ struct Gantt: View {
   /// "-15…-8°", or "0°" for a single-point wax, in the user's unit.
   static func rangeText(_ range: TempRangeC) -> String {
     let display = TemperatureDisplay()
-    if range.min == range.max { return display.degreesOnlyString(fromCelsius: range.min) }
-    return "\(display.value(fromCelsius: range.min))…\(display.degreesOnlyString(fromCelsius: range.max))"
+    let raw: String
+    if range.min == range.max {
+      raw = display.degreesOnlyString(fromCelsius: range.min)
+    } else {
+      raw = "\(display.value(fromCelsius: range.min))…\(display.degreesOnlyString(fromCelsius: range.max))"
+    }
+    return raw.replacingOccurrences(of: "-", with: "\u{2212}")
   }
 
   // MARK: Helpers
@@ -554,7 +568,9 @@ struct GanttBarView: View {
     .animation(.smooth(duration: 0.25), value: emphasis)
     .contentShape(.capsule)
     .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(.isButton)
     .accessibilityLabel("\(wax.code), \(wax.name), \(accessibilityRange), \(wax.brand.displayName)")
+    .accessibilityHint("Shows details about this wax")
   }
 }
 

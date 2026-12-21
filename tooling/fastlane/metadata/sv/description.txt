@@ -5,14 +5,14 @@ GetGrip läser tio dagars väder för precis där du åker, räknar ut vad snön
 HÅRDVALLA, KLISTER OCH GLID
 Ett tryck växlar mellan fäste och glid. Varje rekommendation ger dig ett tydligt förstaval, de andra vallorna som också täcker temperaturen, och underlaget du ska lägga först – grundklister under klister, grundvalla under fästvalla på grov snö, grundvallning under glid på slitande eller mycket kall snö.
 
-TAR HÄNSYN TILL LOKALA FÖRHÅLLANDEN
+TAR HENSYN TILL LOKALA FÖRHÅLLANDEN
 Nysnö, töväder, regn på snö, hård återfrysning över natten: varje tillstånd ger olika snö och kräver olika valla. GetGrip följer snöfall, regn, tövädercykler, temperaturutveckling och luftfuktighet för att skilja nysnö från finkornig från återfrusen skare. För glid väljer du mellan nysnö, finkornig, grov och blöt snö – skillnaderna som faktiskt ändrar glidvallan.
 
 VALLAN DU HAR
 Bocka för serierna du har – Swix V, VP, universal-, KX- och Nero-klister, Performance Speed, High Speed, Top Speed, grundvallning, och Rode hårdvalla och klister – så föreslår GetGrip bara något du kan ta fram. Valla som är lätt att köpa i Sverige är förbockad från start; tryck Hoppa över, så är du klar.
 
 DRA I TEMPERATUREN
-Dra diagrammet under glasluppen och se hur valet ändras grad för grad, med ett litet klick för varje grad. Valla för eftermiddagen, inte bara för morgonen.
+Dra diagrammet under glasluppen och se hur valet ändras grad för grad, med ett litet klick för varje grad. Tryck på valfri valla för att se temperaturintervallen per snötyp och hur du lägger på den.
 
 PÅ HEM- OCH LÅSSKÄRMEN
 Widgetar i alla storlekar visar dagens valla direkt – fäste, glid eller båda – där du är, eller för ett spår du väljer med namn.
@@ -24,7 +24,7 @@ PRENUMERERA ELLER KÖP EN GÅNG
 Prova allt gratis i 14 dagar. Välj sedan månads- eller årsprenumeration, eller lås upp GetGrip för gott med ett enda livstidsköp. Köp återställs på alla dina enheter med samma Apple-konto.
 
 PÅ DITT SPRÅK
-Svenska, norska, finska, isländska och engelska.
+Svenska, norska, finska, isländska, engelska, tyska, franska, italienska, tjeckiska, polska, slovakiska, ryska och japanska.
 
 Väderdata från Apple Väder. Temperaturintervallen följer tillverkarnas publicerade tabeller. Testa alltid på snön – lokala förhållanden varierar.
 

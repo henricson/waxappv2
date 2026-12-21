@@ -22,6 +22,11 @@ final class LocationStore: NSObject {
   // MARK: - Public State
 
   private(set) var location: AppLocation?
+
+  /// Bumped each time a new position is set — a device fix or a place
+  /// picked on the map — but not when only its name arrives. The weather
+  /// is fetched per fix, so naming the place never triggers a refetch.
+  private(set) var fixID = 0
   var locationStatus: LocationStatus = .idle
   private(set) var authorizationStatus: CLAuthorizationStatus = .notDetermined
 
@@ -71,7 +76,10 @@ final class LocationStore: NSObject {
     super.init()
 
     locationManager.delegate = self
-    locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    // Weather is resolved on a grid of a kilometre or more, so a coarse
+    // fix answers the question; it arrives from Wi-Fi and cell towers in a
+    // fraction of the time a GPS-grade one takes.
+    locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
     authorizationStatus = locationManager.authorizationStatus
   }
 
@@ -86,12 +94,26 @@ final class LocationStore: NSObject {
       return
     }
 
+    // A fix the system already holds from the last few minutes is as good
+    // as a new one for the weather, and needs no wait at all.
+    if let recent = locationManager.location,
+      -recent.timestamp.timeIntervalSinceNow < Self.recentFixMaxAge,
+      recent.horizontalAccuracy >= 0, recent.horizontalAccuracy < 3000
+    {
+      locationStatus = .searching
+      Task { await handleLocationUpdate(recent) }
+      return
+    }
+
     // Stop any in-flight updates first so that startUpdatingLocation()
     // is guaranteed to produce a fresh location callback.
     locationManager.stopUpdatingLocation()
     locationStatus = .searching
     locationManager.startUpdatingLocation()
   }
+
+  /// How old a cached system fix may be and still be used at launch.
+  private static let recentFixMaxAge: TimeInterval = 10 * 60
 
   func setManualLocation(_ location: AppLocation) {
     // Validate coordinates before setting
@@ -102,6 +124,7 @@ final class LocationStore: NSObject {
       return
     }
     self.location = location
+    fixID += 1
     locationStatus = .manual_override
   }
 
@@ -114,18 +137,16 @@ final class LocationStore: NSObject {
       return
     }
 
-    locationStatus = .searching
-
     #if DEBUG
       print("📍 Manual location set: \(lat), \(lon)")
     #endif
-    let placeName = await reverseGeocode(lat: lat, lon: lon)
-    #if DEBUG
-      print("📍 Reverse geocoded place name: \(placeName ?? "nil")")
-    #endif
-
-    location = AppLocation(lat: lat, lon: lon, placeName: placeName)
+    // Publish the position at once so the weather starts loading; the
+    // name follows when the geocoder answers.
+    location = AppLocation(lat: lat, lon: lon, placeName: nil)
+    fixID += 1
     locationStatus = .manual_override
+
+    await nameLocation(lat: lat, lon: lon)
   }
 
   func setManualLocation(coordinate: CLLocationCoordinate2D) async {
@@ -208,17 +229,31 @@ final class LocationStore: NSObject {
       print("📍 Location updated: \(lat), \(lon)")
     #endif
 
-    let placeName = await reverseGeocode(lat: lat, lon: lon)
-
-    // Reset to nil first so that SwiftUI's .task(id:) always sees a
-    // change — even if the new coordinates are identical to the previous
-    // ones (e.g. the user hasn't moved).
-    location = nil
-    location = AppLocation(lat: lat, lon: lon, placeName: placeName)
+    // Publish the position before naming it: the weather needs only the
+    // coordinates, and reverse geocoding can take seconds. Keep the old
+    // name while the new one is looked up if the user hasn't moved far.
+    let keptName = location.flatMap { old in
+      clLocation.distance(from: old.clLocation) < 2000 ? old.placeName : nil
+    }
+    location = AppLocation(lat: lat, lon: lon, placeName: keptName)
+    // A new fix ID even for the same coordinates, so a tap on the
+    // location button always refreshes the weather.
+    fixID += 1
     locationStatus = .active
 
+    await nameLocation(lat: lat, lon: lon)
+  }
+
+  /// Fills in the place name for the position just published, unless the
+  /// position has changed again in the meantime.
+  private func nameLocation(lat: Double, lon: Double) async {
+    let fix = fixID
+    let placeName = await reverseGeocode(lat: lat, lon: lon)
+    guard fix == fixID, let current = location, current.lat == lat, current.lon == lon else { return }
+    if let placeName { location?.placeName = placeName }
+
     #if DEBUG
-      print("📍 Location set: \(placeName ?? "Unknown")")
+      print("📍 Location named: \(placeName ?? "Unknown")")
     #endif
   }
 }
@@ -250,13 +285,23 @@ extension LocationStore: CLLocationManagerDelegate {
         return
       case .denied:
         // User denied permission
+        manager.stopUpdatingLocation()
         Task { @MainActor in
           self.locationStatus = .denied
         }
+        return
       default:
-        #if DEBUG
-          print("❌ Location error: \(error.localizedDescription)")
-        #endif
+        break
+      }
+    }
+
+    #if DEBUG
+      print("❌ Location error: \(error.localizedDescription)")
+    #endif
+    manager.stopUpdatingLocation()
+    Task { @MainActor in
+      if self.locationStatus == .searching {
+        self.locationStatus = self.location != nil ? .active : .idle
       }
     }
   }
@@ -274,7 +319,9 @@ extension LocationStore: CLLocationManagerDelegate {
 
       // Only auto-request location if enabled (after onboarding/paywall dismissed)
       if self.isAuthorized(status) && self.isLocationRequestEnabled {
-        if self.locationStatus != .manual_override {
+        if self.locationStatus != .manual_override, self.locationStatus != .searching,
+          self.location == nil
+        {
           self.requestLocation()
         }
       }

@@ -19,7 +19,7 @@ import Foundation
 
 nonisolated enum RegionalWaxKit {
   enum Region: String, Sendable {
-    case norway, sweden, finland, iceland, international
+    case norway, sweden, finland, iceland, italy, international
 
     init(regionCode: String?) {
       switch regionCode?.uppercased() {
@@ -27,6 +27,7 @@ nonisolated enum RegionalWaxKit {
       case "SE": self = .sweden
       case "FI", "AX": self = .finland
       case "IS": self = .iceland
+      case "IT": self = .italy
       default: self = .international
       }
     }
@@ -40,7 +41,7 @@ nonisolated enum RegionalWaxKit {
 
   static func seriesIDs(for region: Region) -> Set<String> {
     switch region {
-    case .norway:
+    case .norway, .italy:
       return swixEveryday.union(["rode.P"])
     case .sweden, .finland, .iceland:
       return swixEveryday
@@ -62,6 +63,7 @@ nonisolated enum RegionalWaxKit {
     case .sweden: code = "SE"
     case .finland: code = "FI"
     case .iceland: code = "IS"
+    case .italy: code = "IT"
     case .international: return nil
     }
     return locale.localizedString(forRegionCode: code)
