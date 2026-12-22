@@ -178,6 +178,11 @@ struct Gantt: View {
   let selectedWaxes: [WaxProduct]
   /// Called when a bar is tapped, to show that wax's details.
   var onSelect: (WaxProduct) -> Void = { _ in }
+  /// Soft-fade edges that border an asymmetric system rail (e.g. iPhone Duo's
+  /// trailing toolbar rail) so the axis never bleeds past the safe area and the
+  /// temperature lens stays optically centred on its scale.
+  var fadesLeadingEdge = false
+  var fadesTrailingEdge = false
 
   @State private var position = ScrollPosition(idType: Int.self)
   /// The temperature under the lens, fractional while the chart moves.
@@ -271,6 +276,26 @@ struct Gantt: View {
           guard isReady, !isUserScrolling else { return }
           Task {
             position.scrollTo(id: clamped(temperature), anchor: .center)
+          }
+        }
+        .frame(width: proxy.size.width, height: height)
+        .mask {
+          let fadeShare = min(0.08, 28 / max(proxy.size.width, 1))
+          let fadeLeading = fadesLeadingEdge || proxy.safeAreaInsets.leading > 1
+          let fadeTrailing = fadesTrailingEdge || proxy.safeAreaInsets.trailing > 1
+          if fadeLeading || fadeTrailing {
+            LinearGradient(
+              stops: [
+                .init(color: fadeLeading ? .clear : .black, location: 0),
+                .init(color: .black, location: fadeLeading ? fadeShare : 0),
+                .init(color: .black, location: fadeTrailing ? (1 - fadeShare) : 1),
+                .init(color: fadeTrailing ? .clear : .black, location: 1),
+              ],
+              startPoint: .leading,
+              endPoint: .trailing
+            )
+          } else {
+            Rectangle()
           }
         }
 

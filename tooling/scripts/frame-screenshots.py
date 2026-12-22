@@ -26,7 +26,7 @@ RAW = ROOT / "tooling/Marketing/raw"
 OUT = ROOT / "tooling/fastlane/screenshots"
 OUT_DUO = ROOT / "tooling/fastlane/screenshots-duo"
 ICON = ROOT / "tooling/Marketing/header/app-icon.png"
-DUO_CHROME_CACHE = pathlib.Path("/tmp/getgrip-duo-chrome")
+CHROME_CACHE = pathlib.Path("/tmp/getgrip-device-chrome-v2")
 FONT = "/System/Library/Fonts/SFNS.ttf"
 JA_FONT_BOLD = "/System/Library/Fonts/ヒラギノ角ゴシック W7.ttc"
 JA_FONT_REGULAR = "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"
@@ -38,13 +38,6 @@ CANVAS = {
     "ipad": (2064, 2752),
     "duo-folded": (1398, 2034),
     "duo-unfolded": (2853, 2007),
-}
-
-# Share of the canvas width the device occupies, and the screen's corner
-# radius as a share of the screen width (used for synthetic iPhone/iPad frames).
-DEVICE = {
-    "iphone": {"width": 0.80, "radius": 0.135, "bezel": 0.020},
-    "ipad": {"width": 0.84, "radius": 0.030, "bezel": 0.014},
 }
 
 # 5 unique scenes for iPhone Duo (3 unfolded + 2 folded, zero duplicate screens),
@@ -61,19 +54,21 @@ TOP = (14, 38, 78)
 BOTTOM = (44, 104, 189)
 CJK_NO_START = set("、。・！？：；）」』】ー〜…,.!?:;")
 
-_DUO_ASSET_CACHE = {}
+_ASSET_CACHE = {}
 
 
-def ensure_duo_chrome_assets():
-    """Render official Apple DeviceKit iPhone Duo vector PDFs into cached high-res PNGs."""
+def ensure_chrome_assets():
+    """Render official Apple DeviceKit vector PDFs for iPhone, iPad, and iPhone Duo into cached PNGs."""
     expected = [
+        "iphone_frame.png", "iphone_mask.png", "iphone_action.png", "iphone_vol.png", "iphone_power.png",
+        "ipad_frame.png", "ipad_mask.png", "ipad_vol.png", "ipad_power.png",
         "folded_frame.png", "folded_mask.png", "folded_vol.png", "folded_power.png",
         "unfolded_frame.png", "unfolded_mask.png", "unfolded_vol.png", "unfolded_power.png",
     ]
-    if all((DUO_CHROME_CACHE / f).exists() for f in expected):
-        return DUO_CHROME_CACHE
+    if all((CHROME_CACHE / f).exists() for f in expected):
+        return CHROME_CACHE
 
-    DUO_CHROME_CACHE.mkdir(parents=True, exist_ok=True)
+    CHROME_CACHE.mkdir(parents=True, exist_ok=True)
     swift_code = f"""
 import Foundation
 import CoreGraphics
@@ -81,26 +76,23 @@ import PDFKit
 import ImageIO
 import UniformTypeIdentifiers
 
-func renderPDF(_ path: String, width: Int, height: Int, rotateCW90: Bool = false) -> CGImage? {{
-    guard let doc = PDFDocument(url: URL(fileURLWithPath: path)), let page = doc.page(at: 0) else {{ return nil }}
+func drawPDF(_ path: String, in ctx: CGContext, rect: CGRect, rotateCW90: Bool = false) {{
+    guard let doc = PDFDocument(url: URL(fileURLWithPath: path)), let page = doc.page(at: 0) else {{
+        fputs("Failed to load \\(path)\\n", stderr)
+        exit(1)
+    }}
     let media = page.bounds(for: .mediaBox)
-    let cs = CGColorSpaceCreateDeviceRGB()
-    guard let ctx = CGContext(
-        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-        space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-    ) else {{ return nil }}
-    ctx.interpolationQuality = .high
-    ctx.setAllowsAntialiasing(true)
-    ctx.setShouldAntialias(true)
+    ctx.saveGState()
     if rotateCW90 {{
-        ctx.translateBy(x: 0, y: CGFloat(height))
+        ctx.translateBy(x: rect.origin.x, y: rect.origin.y + rect.height)
         ctx.rotate(by: -.pi / 2.0)
-        ctx.scaleBy(x: CGFloat(height) / media.width, y: CGFloat(width) / media.height)
+        ctx.scaleBy(x: rect.height / media.width, y: rect.width / media.height)
     }} else {{
-        ctx.scaleBy(x: CGFloat(width) / media.width, y: CGFloat(height) / media.height)
+        ctx.translateBy(x: rect.origin.x, y: rect.origin.y)
+        ctx.scaleBy(x: rect.width / media.width, y: rect.height / media.height)
     }}
     page.draw(with: .mediaBox, to: ctx)
-    return ctx.makeImage()
+    ctx.restoreGState()
 }}
 
 func savePNG(_ img: CGImage, to path: String) {{
@@ -110,8 +102,75 @@ func savePNG(_ img: CGImage, to path: String) {{
     CGImageDestinationFinalize(dest)
 }}
 
-let outDir = "{DUO_CHROME_CACHE}"
-let jobs: [(String, String, Int, Int, Bool)] = [
+func makeContext(width: Int, height: Int) -> CGContext {{
+    let cs = CGColorSpaceCreateDeviceRGB()
+    let ctx = CGContext(
+        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+        space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    )!
+    ctx.interpolationQuality = .high
+    ctx.setAllowsAntialiasing(true)
+    ctx.setShouldAntialias(true)
+    return ctx
+}}
+
+func renderSingle(_ path: String, width: Int, height: Int, rotateCW90: Bool = false, to outPath: String) {{
+    let ctx = makeContext(width: width, height: height)
+    drawPDF(path, in: ctx, rect: CGRect(x: 0, y: 0, width: width, height: height), rotateCW90: rotateCW90)
+    savePNG(ctx.makeImage()!, to: outPath)
+}}
+
+func render9Slice(dir: String, files: [String: String], screenW: CGFloat, screenH: CGFloat, bezel: CGFloat, corner: CGFloat, to outPath: String) {{
+    let w = Int(screenW + 2 * bezel)
+    let h = Int(screenH + 2 * bezel)
+    let ctx = makeContext(width: w, height: h)
+    let fw = CGFloat(w), fh = CGFloat(h)
+    let midW = fw - 2 * corner
+    let midH = fh - 2 * corner
+
+    drawPDF(dir + "/" + files["bl"]!, in: ctx, rect: CGRect(x: 0, y: 0, width: corner, height: corner))
+    drawPDF(dir + "/" + files["b"]!,  in: ctx, rect: CGRect(x: corner, y: 0, width: midW, height: corner))
+    drawPDF(dir + "/" + files["br"]!, in: ctx, rect: CGRect(x: fw - corner, y: 0, width: corner, height: corner))
+
+    drawPDF(dir + "/" + files["l"]!,  in: ctx, rect: CGRect(x: 0, y: corner, width: corner, height: midH))
+    drawPDF(dir + "/" + files["r"]!,  in: ctx, rect: CGRect(x: fw - corner, y: corner, width: corner, height: midH))
+
+    drawPDF(dir + "/" + files["tl"]!, in: ctx, rect: CGRect(x: 0, y: fh - corner, width: corner, height: corner))
+    drawPDF(dir + "/" + files["t"]!,  in: ctx, rect: CGRect(x: corner, y: fh - corner, width: midW, height: corner))
+    drawPDF(dir + "/" + files["tr"]!, in: ctx, rect: CGRect(x: fw - corner, y: fh - corner, width: corner, height: corner))
+
+    savePNG(ctx.makeImage()!, to: outPath)
+}}
+
+let outDir = "{CHROME_CACHE}"
+
+// 1. iPhone 6.9" Pro Max (phone12.devicechrome, @3x: screen 1320x2868, bezel=54, corner=330)
+let p12 = "/Library/Developer/DeviceKit/Chrome/phone12.devicechrome/Contents/Resources"
+render9Slice(
+    dir: p12,
+    files: ["tl":"Phone TL.pdf","t":"Phone Top.pdf","tr":"Phone TR.pdf","l":"Phone Left.pdf","r":"Phone Right.pdf","bl":"Phone BL.pdf","b":"Phone Base.pdf","br":"Phone BR.pdf"],
+    screenW: 1320, screenH: 2868, bezel: 54, corner: 330,
+    to: "\\(outDir)/iphone_frame.png"
+)
+renderSingle("/Library/Developer/DeviceKit/FramebufferMasks/EB31C0E2-52E0-430E-B4DA-4242D2881AFF.pdf", width: 1320, height: 2868, to: "\\(outDir)/iphone_mask.png")
+renderSingle(p12 + "/Mute BTN.pdf", width: 48, height: 102, to: "\\(outDir)/iphone_action.png")
+renderSingle(p12 + "/Vol BTN.pdf", width: 48, height: 192, to: "\\(outDir)/iphone_vol.png")
+renderSingle(p12 + "/X_Power BTN.pdf", width: 48, height: 303, to: "\\(outDir)/iphone_power.png")
+
+// 2. iPad Pro 13-inch (tablet5.devicechrome, @2x: screen 2064x2752, bezel=92, corner=192)
+let t5 = "/Library/Developer/DeviceKit/Chrome/tablet5.devicechrome/Contents/Resources"
+render9Slice(
+    dir: t5,
+    files: ["tl":"iPadTL.pdf","t":"iPadTop.pdf","tr":"iPadTR.pdf","l":"iPadLeft.pdf","r":"iPadRight.pdf","bl":"iPadBL.pdf","b":"iPadBase.pdf","br":"iPadBR.pdf"],
+    screenW: 2064, screenH: 2752, bezel: 92, corner: 192,
+    to: "\\(outDir)/ipad_frame.png"
+)
+renderSingle("/Library/Developer/DeviceKit/FramebufferMasks/75FF89F9-07DA-41E1-B66E-9AC4AF726865.pdf", width: 2064, height: 2752, to: "\\(outDir)/ipad_mask.png")
+renderSingle(t5 + "/VolBTN.pdf", width: 32, height: 104, to: "\\(outDir)/ipad_vol.png")
+renderSingle(t5 + "/iPadPowerBTN.pdf", width: 126, height: 32, to: "\\(outDir)/ipad_power.png")
+
+// 3. iPhone Duo folded & unfolded (phone15 + phone14)
+let duoJobs: [(String, String, Int, Int, Bool)] = [
     ("/Library/Developer/DeviceKit/Chrome/phone15.devicechrome/Contents/Resources/PhoneComposite.pdf", "folded_frame.png", 1542, 2118, false),
     ("/Library/Developer/DeviceKit/FramebufferMasks/1C896A2B-F0D7-405C-8D0F-66E4B80AD044.pdf", "folded_mask.png", 1398, 2034, false),
     ("/Library/Developer/DeviceKit/Chrome/phone15.devicechrome/Contents/Resources/Vol BTN.pdf", "folded_vol.png", 198, 48, false),
@@ -121,23 +180,19 @@ let jobs: [(String, String, Int, Int, Bool)] = [
     ("/Library/Developer/DeviceKit/Chrome/phone14.devicechrome/Contents/Resources/Vol BTN.pdf", "unfolded_vol.png", 202, 51, false),
     ("/Library/Developer/DeviceKit/Chrome/phone14.devicechrome/Contents/Resources/X Power BTN.pdf", "unfolded_power.png", 51, 343, false),
 ]
-for (src, dst, w, h, rot) in jobs {{
-    guard let img = renderPDF(src, width: w, height: h, rotateCW90: rot) else {{
-        fputs("Failed to render \\(src)\\n", stderr)
-        exit(1)
-    }}
-    savePNG(img, to: "\\(outDir)/\\(dst)")
+for (src, dst, w, h, rot) in duoJobs {{
+    renderSingle(src, width: w, height: h, rotateCW90: rot, to: "\\(outDir)/\\(dst)")
 }}
 """
     subprocess.run(["swift", "-e", swift_code], check=True)
-    return DUO_CHROME_CACHE
+    return CHROME_CACHE
 
 
-def duo_asset(name):
-    if name not in _DUO_ASSET_CACHE:
-        cache = ensure_duo_chrome_assets()
-        _DUO_ASSET_CACHE[name] = Image.open(cache / name).convert("RGBA")
-    return _DUO_ASSET_CACHE[name]
+def chrome_asset(name):
+    if name not in _ASSET_CACHE:
+        cache = ensure_chrome_assets()
+        _ASSET_CACHE[name] = Image.open(cache / name).convert("RGBA")
+    return _ASSET_CACHE[name]
 
 
 def font(size, weight, locale="en-US"):
@@ -255,6 +310,32 @@ def rounded_mask(size, radius):
     return mask
 
 
+def draw_dynamic_island(layer, screen_x, screen_y, screen_w=1320):
+    """Draw the hardware Dynamic Island pill with recessed front camera lens."""
+    draw = ImageDraw.Draw(layer)
+    iw, ih = 372, 111
+    x0 = screen_x + (screen_w - iw) // 2
+    y0 = screen_y + 42
+    draw.rounded_rectangle((x0, y0, x0 + iw, y0 + ih), radius=ih // 2, fill=(8, 9, 12, 255))
+    # Subtle dark sapphire front camera lens on the right side of the pill
+    cx = x0 + iw - 66
+    cy = y0 + ih // 2
+    draw.ellipse((cx - 22, cy - 22, cx + 22, cy + 22), fill=(18, 22, 32, 255))
+    draw.ellipse((cx - 12, cy - 12, cx + 12, cy + 12), fill=(26, 36, 56, 255))
+    draw.ellipse((cx - 5, cy - 7, cx + 1, cy - 1), fill=(72, 98, 146, 170))
+
+
+def composite_shadow_and_device(canvas, body_scaled, left, top, blur_frac=0.022):
+    w, h = canvas.size
+    shadow_alpha = body_scaled.getchannel("A")
+    shadow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    black_sil = Image.new("RGBA", body_scaled.size, (5, 14, 34, 150))
+    black_sil.putalpha(shadow_alpha.point(lambda a: int(a * 0.52)))
+    shadow_layer.alpha_composite(black_sil, (left, top + int(h * 0.015)))
+    canvas.alpha_composite(shadow_layer.filter(ImageFilter.GaussianBlur(int(w * blur_frac))))
+    canvas.alpha_composite(body_scaled, (left, top))
+
+
 def frame_duo(device, raw_path, copy, shows_logo, locale="en-US"):
     """Composite an iPhone Duo screenshot using Apple's real vector device frames."""
     w, h = CANVAS[device]
@@ -263,15 +344,14 @@ def frame_duo(device, raw_path, copy, shows_logo, locale="en-US"):
     draw = ImageDraw.Draw(canvas)
 
     if device == "duo-folded":
-        frame_img = duo_asset("folded_frame.png")
-        mask_img = duo_asset("folded_mask.png")
-        vol_img = duo_asset("folded_vol.png")
-        pwr_img = duo_asset("folded_power.png")
+        frame_img = chrome_asset("folded_frame.png")
+        mask_img = chrome_asset("folded_mask.png")
+        vol_img = chrome_asset("folded_vol.png")
+        pwr_img = chrome_asset("folded_power.png")
 
         # Screen inside phone15 PhoneComposite (1542x2118): left=78, top=42, screen=1398x2034
         pad_t, pad_r = 10, 10
         body_full = Image.new("RGBA", (frame_img.width + pad_r, frame_img.height + pad_t), (0, 0, 0, 0))
-        # Flush machined buttons: volume on top edge, Touch ID power button on right edge
         body_full.alpha_composite(vol_img, (708, 4))
         body_full.alpha_composite(vol_img, (948, 4))
         body_full.alpha_composite(pwr_img, (frame_img.width - 42, pad_t + 606))
@@ -309,8 +389,6 @@ def frame_duo(device, raw_path, copy, shows_logo, locale="en-US"):
             draw.text((w / 2, y), line, font=subhead, fill=(255, 255, 255, 214), anchor="ma")
             y += int(subhead.size * (1.30 if locale.startswith("ja") else 1.24))
 
-        # Fit the entire folded iPhone Duo cleanly inside the canvas with balanced
-        # margins so the left hinge spine and all 4 corners show cleanly.
         top_gap = int(h * 0.026)
         bottom_margin = int(h * 0.036)
         avail_h = h - (y + top_gap) - bottom_margin
@@ -318,13 +396,12 @@ def frame_duo(device, raw_path, copy, shows_logo, locale="en-US"):
         scale = min(max_w / body_full.width, avail_h / body_full.height)
         body_scaled = body_full.resize((int(body_full.width * scale), int(body_full.height * scale)), Image.LANCZOS)
         top = y + top_gap + max(0, (avail_h - body_scaled.height) // 2)
-        # Optically center the main device body (ignoring the subtle right power button overhang)
         left = int((w - frame_img.width * scale) / 2)
     else:
-        frame_img = duo_asset("unfolded_frame.png")
-        mask_img = duo_asset("unfolded_mask.png")
-        vol_img = duo_asset("unfolded_vol.png")
-        pwr_img = duo_asset("unfolded_power.png")
+        frame_img = chrome_asset("unfolded_frame.png")
+        mask_img = chrome_asset("unfolded_mask.png")
+        vol_img = chrome_asset("unfolded_vol.png")
+        pwr_img = chrome_asset("unfolded_power.png")
 
         # Screen inside landscape phone14 PhoneComposite (2962x2116): border = 55px, screen = 2853x2007
         pad_t, pad_r = 12, 12
@@ -366,97 +443,118 @@ def frame_duo(device, raw_path, copy, shows_logo, locale="en-US"):
             draw.text((w / 2, y), line, font=subhead, fill=(255, 255, 255, 214), anchor="ma")
             y += int(subhead.size * (1.26 if locale.startswith("ja") else 1.20))
 
-        # Fit the entire unfolded iPhone Duo cleanly inside the canvas with balanced
-        # margins so both top & bottom hinge seams and all 4 rounded corners show.
         top_gap = int(h * 0.032)
         bottom_margin = int(h * 0.038)
         avail_h = h - (y + top_gap) - bottom_margin
         max_w = int(w * 0.72)
         scale = min(max_w / body_full.width, avail_h / body_full.height)
         body_scaled = body_full.resize((int(body_full.width * scale), int(body_full.height * scale)), Image.LANCZOS)
-        # Center vertically inside the remaining band below the copy
         top = y + top_gap + max(0, (avail_h - body_scaled.height) // 2)
         left = int((w - frame_img.width * scale) / 2)
 
-    shadow_alpha = body_scaled.getchannel("A")
-    shadow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    black_sil = Image.new("RGBA", body_scaled.size, (5, 14, 34, 150))
-    black_sil.putalpha(shadow_alpha.point(lambda a: int(a * 0.52)))
-    shadow_layer.alpha_composite(black_sil, (left, top + int(h * 0.016)))
-    canvas.alpha_composite(shadow_layer.filter(ImageFilter.GaussianBlur(int(w * 0.022))))
-
-    canvas.alpha_composite(body_scaled, (left, top))
+    composite_shadow_and_device(canvas, body_scaled, left, top)
     return canvas.convert("RGB")
 
 
 def frame(device, raw_path, copy, shows_logo, locale="en-US"):
+    """Composite an iPhone 6.9" or iPad Pro 13" screenshot using Apple's real DeviceKit chrome."""
     if device.startswith("duo-"):
         return frame_duo(device, raw_path, copy, shows_logo, locale=locale)
 
     w, h = CANVAS[device]
-    spec = DEVICE[device]
     canvas = gradient((w, h)).convert("RGBA")
     canvas.alpha_composite(ridges((w, h)))
     draw = ImageDraw.Draw(canvas)
 
-    y = int(h * 0.055)
+    y = int(h * (0.044 if shows_logo else 0.056))
 
     if shows_logo and ICON.exists():
-        icon_size = int(w * 0.115)
+        icon_size = int(w * 0.112 if device == "iphone" else w * 0.095)
         icon = Image.open(ICON).convert("RGBA").resize((icon_size, icon_size), Image.LANCZOS)
         icon.putalpha(rounded_mask(icon.size, int(icon_size * 0.2237)))
-        word = font(int(w * 0.050), "Bold", locale="en-US")
+        word = font(int(w * (0.054 if device == "iphone" else 0.046)), "Bold", locale="en-US")
         word_width = draw.textlength("GetGrip", font=word)
-        gap = int(w * 0.025)
+        gap = int(w * 0.024)
         x = int((w - icon_size - gap - word_width) / 2)
         canvas.alpha_composite(icon, (x, y))
         draw.text(
             (x + icon_size + gap, y + icon_size / 2), "GetGrip", font=word,
             fill=(255, 255, 255), anchor="lm")
-        y += icon_size + int(h * 0.028)
+        y += icon_size + int(h * 0.022)
 
-    headline_scale = (0.068 if locale.startswith("ja") else 0.074) if device == "iphone" else (0.052 if locale.startswith("ja") else 0.058)
+    headline_scale = (0.066 if locale.startswith("ja") else 0.072) if device == "iphone" else (0.048 if locale.startswith("ja") else 0.054)
     headline = font(int(w * headline_scale), "Bold", locale=locale)
     for line in wrap(draw, copy["headline"], headline, w * 0.86, locale=locale):
         draw.text((w / 2, y), line, font=headline, fill=(255, 255, 255), anchor="ma")
-        y += int(headline.size * (1.22 if locale.startswith("ja") else 1.12))
+        y += int(headline.size * (1.20 if locale.startswith("ja") else 1.12))
 
     y += int(h * 0.010)
-    subhead_scale = (0.036 if locale.startswith("ja") else 0.040) if device == "iphone" else (0.027 if locale.startswith("ja") else 0.030)
+    subhead_scale = (0.035 if locale.startswith("ja") else 0.039) if device == "iphone" else (0.025 if locale.startswith("ja") else 0.029)
     subhead = font(int(w * subhead_scale), "Regular", locale=locale)
-    for line in wrap(draw, copy["subhead"], subhead, w * 0.82, locale=locale):
+    for line in wrap(draw, copy["subhead"], subhead, w * 0.84, locale=locale):
         draw.text((w / 2, y), line, font=subhead, fill=(255, 255, 255, 214), anchor="ma")
-        y += int(subhead.size * (1.32 if locale.startswith("ja") else 1.25))
+        y += int(subhead.size * (1.30 if locale.startswith("ja") else 1.24))
 
-    # Device: screen in a dark bezel, standing on a soft shadow, running off
-    # the bottom of the slide.
-    shot = Image.open(raw_path).convert("RGBA")
-    screen_w = int(w * spec["width"])
-    screen_h = int(shot.height * screen_w / shot.width)
-    shot = shot.resize((screen_w, screen_h), Image.LANCZOS)
-    radius = int(screen_w * spec["radius"])
-    shot.putalpha(rounded_mask(shot.size, radius))
+    if device == "iphone":
+        frame_img = chrome_asset("iphone_frame.png")
+        mask_img = chrome_asset("iphone_mask.png")
+        action_img = chrome_asset("iphone_action.png")
+        vol_img = chrome_asset("iphone_vol.png")
+        pwr_img = chrome_asset("iphone_power.png")
 
-    bezel = int(w * spec["bezel"])
-    body_size = (screen_w + 2 * bezel, screen_h + 2 * bezel)
-    top = y + int(h * 0.035)
-    left = (w - body_size[0]) // 2
+        # phone12 @3x: frame 1428x2976, bezel 54px, screen 1320x2868
+        pad_l, pad_r = 12, 12
+        body_full = Image.new("RGBA", (frame_img.width + pad_l + pad_r, frame_img.height), (0, 0, 0, 0))
+        # Left edge: Action button, Volume Up, Volume Down (flush protruding ~10px past titanium frame)
+        body_full.alpha_composite(action_img, (2, 540))
+        body_full.alpha_composite(vol_img, (2, 804))
+        body_full.alpha_composite(vol_img, (2, 1062))
+        # Right edge: Side Power button
+        body_full.alpha_composite(pwr_img, (pad_l + frame_img.width - 38, 879))
+        body_full.alpha_composite(frame_img, (pad_l, 0))
 
-    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle(
-        (left, top + int(h * 0.012), left + body_size[0], top + body_size[1]),
-        radius=radius + bezel, fill=(0, 0, 0, 110))
-    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(int(w * 0.03))))
+        shot = Image.open(raw_path).convert("RGBA").resize((1320, 2868), Image.LANCZOS)
+        shot.putalpha(mask_img.getchannel("A"))
+        body_full.alpha_composite(shot, (pad_l + 54, 54))
+        draw_dynamic_island(body_full, pad_l + 54, 54, screen_w=1320)
 
-    body = Image.new("RGBA", body_size, (0, 0, 0, 0))
-    ImageDraw.Draw(body).rounded_rectangle(
-        (0, 0, body_size[0] - 1, body_size[1] - 1), radius=radius + bezel, fill=(16, 17, 21, 255))
-    ImageDraw.Draw(body).rounded_rectangle(
-        (1, 1, body_size[0] - 2, body_size[1] - 2), radius=radius + bezel,
-        outline=(92, 96, 104, 255), width=max(2, bezel // 6))
-    body.alpha_composite(shot, (bezel, bezel))
-    canvas.alpha_composite(body, (left, top))
+        top_gap = int(h * 0.026)
+        bottom_margin = int(h * 0.030)
+        avail_h = h - (y + top_gap) - bottom_margin
+        max_w = int(w * 0.80)
+        scale = min(max_w / body_full.width, avail_h / body_full.height)
+        body_scaled = body_full.resize((int(body_full.width * scale), int(body_full.height * scale)), Image.LANCZOS)
+        top = y + top_gap + max(0, (avail_h - body_scaled.height) // 2)
+        left = int((w - body_scaled.width) / 2)
+    else:
+        frame_img = chrome_asset("ipad_frame.png")
+        mask_img = chrome_asset("ipad_mask.png")
+        vol_img = chrome_asset("ipad_vol.png")
+        pwr_img = chrome_asset("ipad_power.png")
 
+        # tablet5 @2x: frame 2248x2936, bezel 92px, screen 2064x2752
+        pad_t, pad_r = 12, 12
+        body_full = Image.new("RGBA", (frame_img.width + pad_r, frame_img.height + pad_t), (0, 0, 0, 0))
+        # Top edge: Sleep/Wake button near top-right; Right edge: Volume Up & Down
+        body_full.alpha_composite(pwr_img, (frame_img.width - 148 - pwr_img.width, 2))
+        body_full.alpha_composite(vol_img, (frame_img.width - 22, pad_t + 200))
+        body_full.alpha_composite(vol_img, (frame_img.width - 22, pad_t + 326))
+        body_full.alpha_composite(frame_img, (0, pad_t))
+
+        shot = Image.open(raw_path).convert("RGBA").resize((2064, 2752), Image.LANCZOS)
+        shot.putalpha(mask_img.getchannel("A"))
+        body_full.alpha_composite(shot, (92, pad_t + 92))
+
+        top_gap = int(h * 0.028)
+        bottom_margin = int(h * 0.032)
+        avail_h = h - (y + top_gap) - bottom_margin
+        max_w = int(w * 0.78)
+        scale = min(max_w / body_full.width, avail_h / body_full.height)
+        body_scaled = body_full.resize((int(body_full.width * scale), int(body_full.height * scale)), Image.LANCZOS)
+        top = y + top_gap + max(0, (avail_h - body_scaled.height) // 2)
+        left = int((w - frame_img.width * scale) / 2)
+
+    composite_shadow_and_device(canvas, body_scaled, left, top, blur_frac=0.024)
     return canvas.convert("RGB")
 
 

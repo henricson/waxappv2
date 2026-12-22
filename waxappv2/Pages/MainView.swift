@@ -75,6 +75,9 @@ struct MainView: View {
   /// size class, so a narrow iPad split view or a folded Duo gets the
   /// single column and the layout follows the window as it resizes.
   @State private var availableSize: CGSize = .zero
+  /// Horizontal safe-area insets (non-zero on iPhone Duo's trailing rail),
+  /// used to keep horizontal scrollers cleanly inside the safe column.
+  @State private var horizontalSafeArea: (leading: CGFloat, trailing: CGFloat) = (0, 0)
   /// Set when finding the location and weather has taken long enough that
   /// the screen should stop waiting and show what it has.
   @State private var loadingTimedOut = false
@@ -255,6 +258,11 @@ extension MainView {
         availableSize = size
       }
     }
+    .onGeometryChange(for: EdgeInsets.self) { proxy in
+      proxy.safeAreaInsets
+    } action: { insets in
+      horizontalSafeArea = (insets.leading, insets.trailing)
+    }
     .safeAreaInset(edge: .bottom) {
       floatingPurchaseButton
         .padding(.horizontal)
@@ -280,7 +288,7 @@ extension MainView {
         .frame(
           height: horizontalSizeClass == .regular
             ? heroHeight(preferred: LayoutConstants.regularHeroHeight, share: 0.4)
-            : heroHeight(preferred: LayoutConstants.heroHeight, share: 0.48, minimum: 230))
+            : heroHeight(preferred: LayoutConstants.heroHeight, share: 0.36, minimum: 215))
 
       alternativesSection
     }
@@ -618,7 +626,12 @@ extension MainView {
           .padding(.horizontal)
       }
 
-      Gantt(selectedWaxes: recStore.candidates, onSelect: showDetail)
+      Gantt(
+        selectedWaxes: recStore.candidates,
+        onSelect: showDetail,
+        fadesLeadingEdge: horizontalSafeArea.leading > 1,
+        fadesTrailingEdge: horizontalSafeArea.trailing > 1
+      )
     }
     .padding(.top, 8)
   }
