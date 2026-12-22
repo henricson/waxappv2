@@ -1,33 +1,30 @@
-Das richtige Wachs – automatisch ermittelt.
+Schluss mit dem Rätselraten beim Wachsen.
 
-GetGrip wertet zehn Tage Wetterdaten genau dort aus, wo du läufst, erkennt den tatsächlichen Zustand des Schnees und findet das passende Wachs aus deiner eigenen Sammlung. Schluss mit dem Rätselraten anhand der Lufttemperatur allein.
+GetGrip liest zehn Tage Wetter genau dort, wo du läufst, erkennt, was aus dem Schnee geworden ist, und wählt das beste Wachs aus deiner eigenen Wachskiste. App öffnen, Dose greifen, ab in die Loipe.
 
-STEIGWACHS, KLISTER UND GLEITWACHS
-Ein Tippen wechselt zwischen Steig- und Gleitwachs. Jede Empfehlung zeigt dir eine klare erste Wahl, passende Alternativen für die aktuelle Temperatur sowie die richtige Unterlage – Grundklister unter Klister, Grundwachs unter Hartwachs bei grobkörnigem Schnee und Grundpräparation unter Gleitwachs bei abrasivem oder sehr kaltem Schnee.
+WISSEN, WAS JETZT PASST
+• Je eine klare erste Wahl für Steig- und Gleitwachs, dazu passende Alternativen
+• Die richtige Grundlage, wenn der Schnee sie verlangt
+• Neuschnee, Tauwetter, Regen oder Frost über Nacht: GetGrip schaut, was mit dem Schnee passiert ist, nicht nur aufs Thermometer
 
-BERÜCKSICHTIGT LOKALE BEDINGUNGEN
-Neuschnee, Tauwetter, Regen auf Schnee oder eine harte Frostnacht: Jedes Wetter hinterlässt eine andere Schneedecke und verlangt ein anderes Wachs. GetGrip analysiert Schneefall, Regen, Tau-Gefrier-Zyklen, Temperaturverlauf und Luftfeuchtigkeit, um Neuschnee von feinkörnigem Schnee und gefrorenem Firn zu unterscheiden. Beim Gleitwachs wählst du zwischen Neuschnee, feinkörnigem, grobkörnigem und Nassschnee – genau die Unterschiede, auf die es ankommt.
+WISSEN, WANN DU WECHSELST
+• Sieh, welches Wachs in den nächsten Stunden passt und wann du nachwachsen solltest
+• Mit Widgets immer auf Home- und Sperrbildschirm
+• Setz eine Stecknadel auf die Karte und prüf die Loipe, bevor du losfährst
 
-NUR DAS WACHS, DAS DU HAST
-Wähle die Serien aus, die du besitzt – Swix V, VP, Universalklister, KX und Nero Klister, Performance Speed, High Speed, Top Speed, Grundpräparation sowie Rode Hartwachs und Klister – und GetGrip empfiehlt dir nur, was du auch in der Wachskiste hast. Eine leicht erhältliche Grundausstattung für deine Region ist bereits vorausgewählt; tippe auf „Überspringen“ und leg direkt los.
+RICHTIG AUFTRAGEN
+• Schritt für Schritt für den heutigen Schnee: reinigen, grundieren, wachsen, abkühlen
+• Nur Steigwachs oder Gleit- und Steigwachs
+• Frag Siri: „Wie wachse ich meine Ski mit GetGrip?“
 
-TEMPERATUR GRADGENAU ERKUNDEN
-Ziehe das Diagramm unter der Lupe entlang, um Grad für Grad zu sehen, wie sich die Empfehlung ändert – mit feinem haptischem Feedback bei jedem Grad. Tippe auf ein beliebiges Wachs, um seinen Temperaturbereich pro Schneeart und eine Schritt-für-Schritt-Anleitung zum Auftragen anzuzeigen.
+DAS WACHS, DAS DU SCHON HAST
+Hartwachs, Klister und Gleitwachs von Swix und Rode. Hak ab, was in deiner Wachskiste liegt, und GetGrip empfiehlt nur das. Was es bei dir leicht zu kaufen gibt, ist schon ausgewählt. Du kannst also sofort loslegen.
 
-STUNDE FÜR STUNDE, SCHRITT FÜR SCHRITT
-Sieh, welches Wachs in den nächsten Stunden passt und wann du wechseln solltest. Folge dann der Anleitung – reinigen, grundieren, wachsen, abkühlen – und hake jeden Schritt ab. Meist reicht das Steigwachs; das Gleitwachs kommt bei Bedarf dazu. Oder frag Siri, wie du deine Ski wachst.
+UND WENN ES KÄLTER WIRD?
+Probier eine andere Temperatur oder Schneeart aus und sieh, wie sich die Wahl ändert. Tippe auf ein Wachs, um Temperaturbereich und Anleitung zu sehen.
 
-AUF HOME- UND SPERRBILDSCHIRM
-Widgets in jeder Größe zeigen dir das heutige Wachs auf einen Blick – Steigwachs, Gleitwachs oder beides – für deinen aktuellen Standort oder eine frei gewählte Loipe.
-
-ÜBERALL, WO DU LÄUFST
-Nutze deinen aktuellen Standort oder setze eine Stecknadel auf der Karte, um die Bedingungen am Loipeneinstieg schon vor der Abfahrt zu prüfen.
-
-ABO ODER EINMALKAUF
-Teste alles 14 Tage lang kostenlos. Wähle anschließend ein Monats- oder Jahresabo oder schalte GetGrip mit einem einmaligen Kauf dauerhaft frei. Käufe lassen sich auf allen Geräten mit demselben Apple Account wiederherstellen.
-
-IN DEINER SPRACHE
-Deutsch, Englisch, Norwegisch, Schwedisch, Finnisch, Isländisch, Französisch, Italienisch, Tschechisch, Polnisch, Slowakisch, Russisch und Japanisch.
+KOSTENLOS STARTEN
+Teste das Jahresabo 14 Tage lang kostenlos. Lieber anders? Abonniere monatlich oder kauf GetGrip einmal und behalte es.
 
 Wetterdaten von Apple Wetter. Die Temperaturbereiche folgen den offiziellen Tabellen der Hersteller. Teste immer im Schnee – lokale Bedingungen variieren.
 

@@ -1,1 +1,1 @@
-suksivoide,klisteri,hiihto,pitovoide,luistovoide,swix,rode,lumi,voitelu,latu,widget,pohjavoide
+suksivoide,voiteluopas,klisteri,suksi,pitovoide,voide,luisto,hiihto,swix,rode,lumi,latu,keli,widget

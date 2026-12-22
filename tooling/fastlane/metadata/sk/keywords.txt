@@ -1,1 +1,1 @@
-vosk,voskovanie,bežkovanie,stúpací,sklzný,klistr,parafín,swix,rode,tuhý,základový,sneh,widget,firn
+vosk,klistr,bežkovanie,lyže,mazanie,stúpací,sklzný,parafín,tuhý,swix,rode,sneh,stopa,tabuľka,widget

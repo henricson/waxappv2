@@ -2,10 +2,10 @@
 //  StoreArtTests.swift
 //  waxappv2Tests
 //
-//  Renders the App Store creative assets — product page header, search
-//  results image and the universal image that can fill both — from the
-//  app's own container artwork: every wax on a wall of shelves, coldest
-//  top left to warmest bottom right.
+//  Renders the App Store creative assets — search results image and the
+//  universal image — from the app's own container artwork: every wax on a wall
+//  of shelves, coldest top left to warmest bottom right. The product page
+//  header is composed by tooling/scripts/store-header.py from the packs here.
 //
 //  Run just these:
 //    xcodebuild test -only-testing:'waxappv2Tests/StoreArtTests'
@@ -32,11 +32,6 @@ struct StoreArtTests {
     let shelves: [[String]]
   }
 
-  /// A rhythm of tin, glide pack and tube, sweeping cold to warm.
-  private static let headerLine = [
-    "swix.V20", "swix.PS5", "swix.KX30", "swix.V40", "swix.PS7", "swix.KX45N", "swix.V60", "swix.PS10",
-  ]
-
   /// Grip above, glide below, each cold to warm.
   private static let gripLine = [
     "swix.V20", "rode.P30", "swix.KX30", "swix.V40", "swix.KX45N", "swix.V50", "swix.KX65", "swix.V60",
@@ -50,14 +45,27 @@ struct StoreArtTests {
       name: "appstore-universal-5244x2950", size: CGSize(width: 2622, height: 1475),
       safe: CGSize(width: 0.84, height: 0.74), shelves: [gripLine, glideLine]),
     Asset(
-      name: "appstore-header-3840x1646", size: CGSize(width: 1920, height: 823),
-      safe: CGSize(width: 0.84, height: 0.70), shelves: [headerLine]),
-    Asset(
       name: "appstore-search-3840x2560", size: CGSize(width: 1920, height: 1280),
       safe: CGSize(width: 0.88, height: 0.80), shelves: [gripLine, glideLine]),
   ]
 
-  @Test("Render the header, search and universal images")
+  /// Packs on a clear background, which tooling/scripts/store-header.py lays out on snow.
+  @Test("Render the packs for the product page header")
+  func renderHeaderPacks() throws {
+    for id in ["swix.V40", "swix.KX65", "swix.PS7"] {
+      let product = try #require(WaxCatalog.product(withID: id))
+      let height: CGFloat = 1000
+      let renderer = ImageRenderer(
+        content: WaxIcon(product: product)
+          .frame(width: height * WaxIcon.aspect(for: product), height: height)
+          .environment(\.colorScheme, .light))
+      renderer.scale = 1
+      let data = try #require(renderer.uiImage?.pngData())
+      try data.write(to: PreviewRenderTests.outputDirectory.appendingPathComponent("pack-\(id).png"))
+    }
+  }
+
+  @Test("Render the search and universal images")
   func renderStoreArt() throws {
     for asset in Self.assets {
       let renderer = ImageRenderer(

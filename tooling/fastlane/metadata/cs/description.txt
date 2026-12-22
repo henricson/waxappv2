@@ -1,33 +1,30 @@
-Správný vosk, vypočítaný automaticky.
+Přestaňte hádat, čím namazat.
 
-GetGrip analyzuje deset dní počasí přesně tam, kde jezdíte na běžkách, vyhodnotí skutečný stav sněhu a spáruje ho s vosky, které vlastníte. Už žádné hádání jen podle teploty vzduchu.
+GetGrip přečte deset dní počasí přesně tam, kde běžkujete, zjistí, co se se sněhem stalo, a vybere nejvhodnější vosk z těch, které máte. Otevřete aplikaci, vezměte vosk a vyrazte do stopy.
 
-TUHÝ VOSK, KLISTR I SKLUZNÝ PARAFÍN
-Jediným klepnutím přepnete mezi stoupacími a skluznými vosky. Každé doporučení vám ukáže jasnou první volbu, další vosky pokrývající danou teplotu i potřebný základ — základový klistr pod klistry, základový vosk pod tuhý vosk na hrubém sněhu nebo základový parafín pod skluzný vosk na agresivním či velmi studeném sněhu.
+VÍTE, ČÍM MAZAT TEĎ
+• Jedna jasná první volba na odraz a jedna na skluz, k tomu další vhodné vosky
+• Základ, který nanést jako první, když to sníh vyžaduje
+• Čerstvý sníh, obleva, déšť nebo noční mráz: GetGrip sleduje, čím sníh prošel, nejen teploměr
 
-ZOHLEDŇUJE MÍSTNÍ PODMÍNKY
-Čerstvý sníh, obleva, déšť do sněhu, silné noční zmrznutí: každá změna zanechá sněhovou pokrývku v jiném stavu a vyžaduje jiný vosk. GetGrip sleduje sněžení, déšť, cykly tání a mrznutí, vývoj teplot i vlhkost, aby odlišil čerstvý sníh od jemnozrnného a od zmrzlého firnu. Pro skluz volíte mezi čerstvým, jemnozrnným, hrubým a mokrým sněhem — tedy rozdíly, které skutečně mění volbu skluzného vosku.
+VÍTE, KDY PŘEMAZAT
+• Uvidíte, který vosk se hodí v příštích hodinách a kdy ho vyměnit
+• Odpověď máte díky widgetům na ploše i na zamčené obrazovce
+• Zapíchněte špendlík do mapy a zkontrolujte stopu ještě doma
 
-JEN VOSKY, KTERÉ MÁTE DOMA
-Zaškrtněte řady, které vlastníte — Swix V, VP, univerzální, KX a Nero klistry, Performance Speed, High Speed, Top Speed, Base Prep a tuhé vosky i klistry Rode — a GetGrip vám bude doporučovat jen to, po čem můžete sáhnout. Sada běžně dostupná u vás je předvybraná od začátku; stačí klepnout na Přeskočit a můžete vyrazit.
+NAMAŽETE SPRÁVNĚ
+• Průvodce krok za krokem pro dnešní sníh: očistit, základ, vosk, vychladnout
+• Jen na odraz, nebo skluz i odraz
+• Každý krok si můžete odškrtnout
 
-POSOUVEJTE TEPLOTU PO STUPNI
-Táhněte grafem pod skleněnou lupou a sledujte, jak se volba vosku mění stupeň po stupni s jemnou haptickou odezvou. Klepnutím na libovolný vosk zobrazíte jeho kompletní teplotní rozsahy pro jednotlivé typy sněhu i návod k aplikaci.
+VOSKY, KTERÉ UŽ MÁTE
+Tuhé vosky, klistry a skluzné vosky Swix a Rode. Zaškrtněte, co máte v kufříku, a GetGrip doporučí jen to. Vosky, které se u vás dají snadno koupit, jsou už zaškrtnuté, takže můžete hned začít.
 
-HODINU PO HODINĚ, KROK ZA KROKEM
-Uvidíte, který vosk se hodí v příštích hodinách a kdy přemazat. Pak postupujte podle průvodce – očistit, základ, vosk, vychladnout – a odškrtávejte kroky. Většinou stačí stoupání; skluz přidejte, když je potřeba.
+A CO KDYŽ SE OCHLADÍ?
+Vyzkoušejte jinou teplotu nebo typ sněhu a sledujte, jak se volba mění. Klepnutím na vosk zobrazíte jeho teplotní rozsah a návod k nanesení.
 
-NA PLOŠE I NA ZAMČENÉ OBRAZOVCE
-Widgety všech velikostí ukazují dnešní vosk na první pohled — odraz, skluz nebo obojí — pro vaši aktuální polohu i pro stopu, kterou si vyberete podle názvu.
-
-KDEKOLIV JEZDÍTE
-Použijte svou polohu, nebo zapíchněte špendlík na mapě a zkontrolujte podmínky u nástupu do stopy ještě před odjezdem z domova.
-
-PŘEDPLATNÉ NEBO JEDNORÁZOVÝ NÁKUP
-Vyzkoušejte vše na 14 dní zdarma. Poté si zvolte měsíční či roční předplatné, nebo odemkněte GetGrip natrvalo jedním doživotním nákupem. Nákupy se obnoví na všech vašich zařízeních se stejným účtem Apple.
-
-VE VAŠEM JAZYCE
-Angličtina, norština, švédština, finština, islandština, němčina, francouzština, italština, čeština, polština, slovenština, ruština a japonština.
+ZAČNĚTE ZDARMA
+Vyzkoušejte roční předplatné na 14 dní zdarma. Chcete raději něco jiného? Předplaťte si GetGrip po měsících, nebo ho kupte jednou a máte ho natrvalo.
 
 Data o počasí zajišťuje Apple Weather. Teplotní rozsahy vycházejí z oficiálních tabulek výrobců. Vždy vyzkoušejte na sněhu — místní podmínky se liší.
 

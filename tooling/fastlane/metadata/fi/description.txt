@@ -1,33 +1,30 @@
-Oikea voide, automaattisesti päätelty.
+Lopeta voiteen arvailu.
 
-GetGrip lukee kymmenen päivän sään juuri sieltä, missä hiihdät, päättelee mitä lumesta on todella tullut ja sovittaa sen omiin voiteisiisi. Ei arvailua pelkän ilman lämpötilan perusteella.
+GetGrip lukee kymmenen päivän sään juuri sieltä, missä hiihdät, päättelee millaiseksi lumi on muuttunut ja valitsee omista voiteistasi parhaiten sopivan. Avaa sovellus, ota purkki ja lähde ladulle.
 
-PITOVOITEET, KLISTERIT JA LUISTO
-Yksi napautus vaihtaa pidon ja luiston välillä. Jokainen suositus antaa selkeän ensisijaisen valinnan, muut lämpötilan kattavat voiteet ja pohjan, joka levitetään ensin – pohjaklisteri klisterin alle, pohjavoide pitovoiteen alle karkealla lumella ja pohjustus luistovoiteen alle kuluttavalla tai hyvin kylmällä lumella.
+TIEDÄ, MILLÄ VOITELET NYT
+• Yksi selkeä ykkösvalinta pidolle ja yksi luistolle sekä muut toimivat vaihtoehdot
+• Pohja, joka kannattaa laittaa ensin, kun keli sitä vaatii
+• Uusi lumi, suojasää, sade tai kova yöpakkanen: GetGrip katsoo, mitä lumelle on tapahtunut, ei pelkkää lämpömittaria
 
-HUOMIOI PAIKALLISET OLOSUHTEET
-Uusi lumi, suojasää, vesisade lumelle, kova yön yli jäätyminen: jokainen jättää lumen eri tilaan ja vaatii eri voiteen. GetGrip seuraa lumisadetta, vesisadetta, suojasääjaksoja, lämpötilan kehitystä ja kosteutta erottaakseen uuden lumen hienojakoisesta ja uudelleen jäätyneestä hangesta. Luistolle valitset uuden, hienojakoisen, karkean tai märän lumen – erot, jotka todella muuttavat luistovoidetta.
+TIEDÄ, MILLOIN VAIHTAA
+• Näe, mikä voide sopii tunti tunnilta ja milloin on aika vaihtaa
+• Pidä vastaus koti- ja lukitusnäytöllä widgeteillä
+• Pudota nasta kartalle ja tarkista ladun keli ennen kuin lähdet kotoa
 
-VOITEET, JOTKA SINULLA ON
-Valitse omistamasi sarjat – Swix V, VP, yleis-, KX- ja Nero-klisteri, Performance Speed, High Speed, Top Speed, pohjustus sekä Roden pitovoiteet ja klisterit – niin GetGrip ehdottaa vain sitä, mihin voit tarttua. Suomessa helposti saatavat voiteet on valittu valmiiksi; napauta Ohita ja olet valmis.
+VOITELE OIKEIN
+• Vaiheittainen ohje päivän lumelle: puhdistus, pohja, voide, jäähdytys
+• Valitse pelkkä pito tai sekä luisto että pito
+• Voit myös kysyä Siriltä, miten sukset voidellaan
 
-VEDÄ LÄMPÖTILAA
-Vedä kaaviota lasisen suurennuslasin alla ja näe, miten valinta muuttuu aste asteelta, pieni napsahdus jokaisella asteella. Napauta mitä tahansa voidetta nähdäksesi sen lämpötila-alueet lumityypeittäin ja levitysohjeet.
+VOITEET, JOTKA SINULLA JO ON
+Swixin ja Roden pitovoiteet, klisterit ja luistovoiteet. Merkitse, mitä voidepakista löytyy, niin GetGrip ehdottaa vain niitä. Suomesta helposti löytyvät voiteet on valittu valmiiksi, joten pääset heti alkuun.
 
-TUNTI TUNNILTA, VAIHE VAIHEELTA
-Näe, mikä voide sopii tunti tunnilta ja milloin vaihtaa. Seuraa sitten opasta – puhdistus, pohja, voide, jäähdytys – ja merkitse vaiheet tehdyiksi. Useimpina päivinä riittää pito; uusi luisto tarvittaessa. Tai kysy Siriltä, miten sukset voidellaan.
+ENTÄ JOS PAKASTUU?
+Kokeile toista lämpötilaa tai lumityyppiä ja katso, miten valinta muuttuu. Napauta voidetta, niin näet sen lämpötila-alueen ja levitysohjeen.
 
-KOTI- JA LUKITUSNÄYTÖLLÄ
-Kaikenkokoiset widgetit näyttävät päivän voiteen yhdellä silmäyksellä – pito, luisto tai molemmat – sijainnissasi tai nimellä valitsemallasi ladulla.
-
-MISSÄ IKINÄ HIIHDÄTKIN
-Käytä sijaintiasi tai pudota nasta kartalle ja tarkista ladun lähtöpaikan olosuhteet ennen kuin lähdet kotoa.
-
-TILAA TAI OSTA KERRAN
-Kokeile kaikkea ilmaiseksi 14 päivää. Valitse sitten kuukausi- tai vuositilaus, tai avaa GetGrip pysyvästi yhdellä elinikäisellä ostolla. Ostot palautuvat kaikille laitteillesi samalla Apple-tilillä.
-
-OMALLA KIELELLÄSI
-Suomi, ruotsi, norja, islanti, englanti, saksa, ranska, italia, tšekki, puola, slovakki, venäjä ja japani.
+ALOITA ILMAISEKSI
+Kokeile vuositilausta ilmaiseksi 14 päivää. Vai sopisiko jokin muu? Tilaa kuukausi kerrallaan tai osta GetGrip kerralla omaksi.
 
 Säätiedot Applen Sää-palvelusta. Lämpötila-alueet noudattavat valmistajien julkaisemia taulukoita. Testaa aina lumella – paikalliset olosuhteet vaihtelevat.
 

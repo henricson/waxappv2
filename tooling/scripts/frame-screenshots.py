@@ -17,8 +17,11 @@ import json
 import pathlib
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from snow import from_above
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CAPTIONS = ROOT / "tooling/Marketing/captions/captions.json"
@@ -29,6 +32,7 @@ ICON = ROOT / "tooling/Marketing/header/app-icon.png"
 CHROME_CACHE = pathlib.Path("/tmp/getgrip-device-chrome-v2")
 FONT = "/System/Library/Fonts/SFNS.ttf"
 JA_FONT_BOLD = "/System/Library/Fonts/ヒラギノ角ゴシック W7.ttc"
+JA_FONT_SEMIBOLD = "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc"
 JA_FONT_REGULAR = "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"
 
 # App Store canvas per device class: 6.9" iPhone, 13" iPad, and iPhone Duo
@@ -40,15 +44,25 @@ CANVAS = {
     "duo-unfolded": (2853, 2007),
 }
 
-# 5 unique scenes for iPhone Duo (3 unfolded + 2 folded, zero duplicate screens),
+# 6 unique scenes for iPhone Duo (3 unfolded + 3 folded, zero duplicate screens),
 # alternating poses so the product page showcases both displays without repeats.
 DUO_PLAN = [
     ("duo-unfolded", "01-grip"),
-    ("duo-folded", "02-glide"),
-    ("duo-unfolded", "03-klister"),
-    ("duo-folded", "05-library"),
-    ("duo-unfolded", "06-map"),
+    ("duo-folded", "03-prep"),
+    ("duo-unfolded", "05-glide"),
+    ("duo-folded", "04-klister"),
+    ("duo-unfolded", "07-map"),
+    ("duo-folded", "06-library"),
 ]
+
+# iPhone and iPad slides lie on one long stretch of groomed snow (see snow.py),
+# so the ski track runs on from slide to slide, passing under the devices and
+# clear of the words.
+SNOW_CACHE = RAW / "scene"
+DEVICE_WIDTH = {"iphone": 0.80, "ipad": 0.76}
+DEVICE_TOP = {"iphone": 0.188, "ipad": 0.165}
+SNOW_SCALE = {"iphone": 4.4, "ipad": 5.6}  # pixels per centimetre
+INK = (16, 32, 62)
 
 TOP = (14, 38, 78)
 BOTTOM = (44, 104, 189)
@@ -196,6 +210,8 @@ def chrome_asset(name):
 
 
 def font(size, weight, locale="en-US"):
+    if locale.startswith("ja") and weight == "Semibold":
+        return ImageFont.truetype(JA_FONT_SEMIBOLD, size)
     if locale.startswith("ja"):
         path = JA_FONT_BOLD if weight == "Bold" else JA_FONT_REGULAR
         return ImageFont.truetype(path, size)
@@ -456,44 +472,58 @@ def frame_duo(device, raw_path, copy, shows_logo, locale="en-US"):
     return canvas.convert("RGB")
 
 
-def frame(device, raw_path, copy, shows_logo, locale="en-US"):
+def track_route(device, count):
+    """The track's knots across all slides: one long, slow bend that climbs
+    from low on the first slide to halfway up the last."""
+    w, h = CANVAS[device]
+    return [(w * x * count, h * y) for x, y in (
+        (-0.25, 1.02), (0.0, 0.90), (0.25, 0.775), (0.50, 0.68), (0.75, 0.60), (1.0, 0.49), (1.25, 0.34))]
+
+
+def snow_slide(job):
+    device, slot, count = job
+    w, h = CANVAS[device]
+    target = SNOW_CACHE / f"snow-{device}-{slot}.png"
+    snow = from_above(
+        (w * count, h), track_route(device, count), SNOW_SCALE[device], window=((slot - 1) * w, 0, slot * w, h),
+        detail=0.55)
+    Image.fromarray(snow).save(target)
+    return target
+
+
+def headline_size(device, headlines, locale):
+    """The largest size, up to the standard one, at which all of a language's headlines fit."""
+    w = CANVAS[device][0]
+    draw = ImageDraw.Draw(Image.new("L", (1, 1)))
+    lines = [line for headline in headlines for line in headline.split("\n")]
+    size = int(w * (0.086 if device == "iphone" else 0.054))
+    while max(draw.textlength(t, font=font(size, "Semibold", locale=locale)) for t in lines) > w * 0.86:
+        size -= 1
+    return size
+
+
+def draw_caption(canvas, headline, size, bottom, locale):
+    """A plain two-line headline, centred above `bottom`."""
+    w, h = canvas.size
+    draw = ImageDraw.Draw(canvas)
+    lines = headline.split("\n")
+    face = font(size, "Semibold", locale=locale)
+    leading, cap = int(size * 1.18), int(size * 0.71)
+    y = int((bottom - cap - leading * (len(lines) - 1)) * 0.54) + cap
+    for text in lines:
+        draw.text((w / 2, y), text, font=face, fill=INK, anchor="ms")
+        y += leading
+
+
+def frame(device, raw_path, copy, slot, shows_logo, locale="en-US", size=None):
     """Composite an iPhone 6.9" or iPad Pro 13" screenshot using Apple's real DeviceKit chrome."""
     if device.startswith("duo-"):
         return frame_duo(device, raw_path, copy, shows_logo, locale=locale)
 
     w, h = CANVAS[device]
-    canvas = gradient((w, h)).convert("RGBA")
-    canvas.alpha_composite(ridges((w, h)))
-    draw = ImageDraw.Draw(canvas)
-
-    y = int(h * (0.044 if shows_logo else 0.056))
-
-    if shows_logo and ICON.exists():
-        icon_size = int(w * 0.112 if device == "iphone" else w * 0.095)
-        icon = Image.open(ICON).convert("RGBA").resize((icon_size, icon_size), Image.LANCZOS)
-        icon.putalpha(rounded_mask(icon.size, int(icon_size * 0.2237)))
-        word = font(int(w * (0.054 if device == "iphone" else 0.046)), "Bold", locale="en-US")
-        word_width = draw.textlength("GetGrip", font=word)
-        gap = int(w * 0.024)
-        x = int((w - icon_size - gap - word_width) / 2)
-        canvas.alpha_composite(icon, (x, y))
-        draw.text(
-            (x + icon_size + gap, y + icon_size / 2), "GetGrip", font=word,
-            fill=(255, 255, 255), anchor="lm")
-        y += icon_size + int(h * 0.022)
-
-    headline_scale = (0.066 if locale.startswith("ja") else 0.072) if device == "iphone" else (0.048 if locale.startswith("ja") else 0.054)
-    headline = font(int(w * headline_scale), "Bold", locale=locale)
-    for line in wrap(draw, copy["headline"], headline, w * 0.86, locale=locale):
-        draw.text((w / 2, y), line, font=headline, fill=(255, 255, 255), anchor="ma")
-        y += int(headline.size * (1.20 if locale.startswith("ja") else 1.12))
-
-    y += int(h * 0.010)
-    subhead_scale = (0.035 if locale.startswith("ja") else 0.039) if device == "iphone" else (0.025 if locale.startswith("ja") else 0.029)
-    subhead = font(int(w * subhead_scale), "Regular", locale=locale)
-    for line in wrap(draw, copy["subhead"], subhead, w * 0.84, locale=locale):
-        draw.text((w / 2, y), line, font=subhead, fill=(255, 255, 255, 214), anchor="ma")
-        y += int(subhead.size * (1.30 if locale.startswith("ja") else 1.24))
+    canvas = Image.open(SNOW_CACHE / f"snow-{device}-{slot}.png").convert("RGBA")
+    device_top = int(h * DEVICE_TOP[device])
+    draw_caption(canvas, copy["headline"], size, device_top, locale)
 
     if device == "iphone":
         frame_img = chrome_asset("iphone_frame.png")
@@ -517,15 +547,6 @@ def frame(device, raw_path, copy, shows_logo, locale="en-US"):
         shot.putalpha(mask_img.getchannel("A"))
         body_full.alpha_composite(shot, (pad_l + 54, 54))
         draw_dynamic_island(body_full, pad_l + 54, 54, screen_w=1320)
-
-        top_gap = int(h * 0.026)
-        bottom_margin = int(h * 0.030)
-        avail_h = h - (y + top_gap) - bottom_margin
-        max_w = int(w * 0.80)
-        scale = min(max_w / body_full.width, avail_h / body_full.height)
-        body_scaled = body_full.resize((int(body_full.width * scale), int(body_full.height * scale)), Image.LANCZOS)
-        top = y + top_gap + max(0, (avail_h - body_scaled.height) // 2)
-        left = int((w - body_scaled.width) / 2)
     else:
         frame_img = chrome_asset("ipad_frame.png")
         mask_img = chrome_asset("ipad_mask.png")
@@ -545,77 +566,70 @@ def frame(device, raw_path, copy, shows_logo, locale="en-US"):
         shot.putalpha(mask_img.getchannel("A"))
         body_full.alpha_composite(shot, (92, pad_t + 92))
 
-        top_gap = int(h * 0.028)
-        bottom_margin = int(h * 0.032)
-        avail_h = h - (y + top_gap) - bottom_margin
-        max_w = int(w * 0.78)
-        scale = min(max_w / body_full.width, avail_h / body_full.height)
-        body_scaled = body_full.resize((int(body_full.width * scale), int(body_full.height * scale)), Image.LANCZOS)
-        top = y + top_gap + max(0, (avail_h - body_scaled.height) // 2)
-        left = int((w - frame_img.width * scale) / 2)
-
-    composite_shadow_and_device(canvas, body_scaled, left, top, blur_frac=0.024)
+    scale = w * DEVICE_WIDTH[device] / frame_img.width
+    body_scaled = body_full.resize((int(body_full.width * scale), int(body_full.height * scale)), Image.LANCZOS)
+    # Centre the device itself; its buttons stick out on one side only on iPad.
+    left = int((w - w * DEVICE_WIDTH[device]) / 2 - (pad_l * scale if device == "iphone" else 0))
+    composite_shadow_and_device(canvas, body_scaled, left, device_top, blur_frac=0.024)
     return canvas.convert("RGB")
 
 
-def frame_duo_all(devices, slides):
-    slides_by_scene = {s["scene"]: s for s in slides}
-    locales = set()
-    for d in devices:
-        if (RAW / d).exists():
-            locales.update(p.name for p in (RAW / d).iterdir() if p.is_dir())
+def save_framed(job):
+    device, raw, copy, slot, shows_logo, locale, size, target = job
+    image = frame(device, raw, copy, slot, shows_logo, locale=locale, size=size)
+    image.save(target, compress_level=6)
+    return f"{target.relative_to(ROOT)}  {image.size[0]}x{image.size[1]}"
 
-    for locale in sorted(locales):
-        out_dir = OUT_DUO / locale
-        out_dir.mkdir(parents=True, exist_ok=True)
-        for stale in out_dir.glob("*.png"):
-            stale.unlink()
-        for slot, (device, scene) in enumerate(DUO_PLAN, start=1):
-            if device not in devices:
+
+def plan(devices, slides):
+    """One job per slide to write, after clearing the slides it replaces."""
+    by_scene = {s["scene"]: s for s in slides}
+    standard = [
+        (OUT, d, [(d, s["scene"]) for s in slides]) for d in devices if not d.startswith("duo-")]
+    duo_devices = [d for d in devices if d.startswith("duo-")]
+    duo = [(OUT_DUO, "duo-*", DUO_PLAN)] if duo_devices else []
+
+    jobs = []
+    for out, name, sequence in standard + duo:
+        locales = {
+            p.name for d in {d for d, _ in sequence} if (RAW / d).exists()
+            for p in (RAW / d).iterdir() if p.is_dir()}
+        for locale in sorted(locales):
+            out_dir = out / locale
+            sizes = {
+                d: headline_size(d, [(s.get(locale) or s["en-US"])["headline"] for s in slides], locale)
+                for d in {d for d, _ in sequence} if not d.startswith("duo-")}
+            slot_jobs = []
+            for slot, (device, scene) in enumerate(sequence, start=1):
+                raw = RAW / device / locale / f"{scene}.png"
+                if device not in devices or not raw.exists():
+                    continue
+                slide = by_scene[scene]
+                slot_jobs.append((
+                    device, raw, slide.get(locale) or slide["en-US"], slot, slide.get("showsLogo", False),
+                    locale, sizes.get(device), out_dir / f"{slot:02d}_{device}_{scene}.png"))
+            if not slot_jobs:
                 continue
-            slide = slides_by_scene[scene]
-            copy = slide.get(locale) or slide["en-US"]
-            raw = RAW / device / locale / f"{scene}.png"
-            if not raw.exists():
-                continue
-            image = frame(device, raw, copy, slide.get("showsLogo", False), locale=locale)
-            target = out_dir / f"{slot:02d}_{device}_{scene}.png"
-            image.save(target, optimize=True)
-            print(f"{target.relative_to(ROOT)}  {image.size[0]}x{image.size[1]}", flush=True)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            for stale in out_dir.glob(f"[0-9][0-9]_{name}_*.png"):
+                stale.unlink()
+            jobs += slot_jobs
+    return jobs
 
 
 def main():
-    raw_args = sys.argv[1:] or ["iphone", "ipad"]
     devices = []
-    for a in raw_args:
-        if a == "duo":
-            devices += ["duo-unfolded", "duo-folded"]
-        else:
-            devices.append(a)
+    for a in sys.argv[1:] or ["iphone", "ipad"]:
+        devices += ["duo-unfolded", "duo-folded"] if a == "duo" else [a]
     slides = json.loads(CAPTIONS.read_text())["slides"]
 
-    standard = [d for d in devices if not d.startswith("duo-")]
-    duo = [d for d in devices if d.startswith("duo-")]
-
-    for device in standard:
-        for locale_dir in sorted((RAW / device).glob("*")):
-            if not locale_dir.is_dir():
-                continue
-            locale = locale_dir.name
-            out_dir = OUT / locale
-            out_dir.mkdir(parents=True, exist_ok=True)
-            for index, slide in enumerate(slides, start=1):
-                raw = locale_dir / f"{slide['scene']}.png"
-                copy = slide.get(locale) or slide["en-US"]
-                if not raw.exists():
-                    continue
-                image = frame(device, raw, copy, slide.get("showsLogo", False), locale=locale)
-                target = out_dir / f"{index:02d}_{device}_{slide['scene']}.png"
-                image.save(target, optimize=True)
-                print(f"{target.relative_to(ROOT)}  {image.size[0]}x{image.size[1]}", flush=True)
-
-    if duo:
-        frame_duo_all(duo, slides)
+    ensure_chrome_assets()
+    SNOW_CACHE.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(max_workers=8) as pool:
+        list(pool.map(snow_slide, [
+            (d, slot, len(slides)) for d in devices if not d.startswith("duo-") for slot in range(1, len(slides) + 1)]))
+        for line in pool.map(save_framed, plan(devices, slides)):
+            print(line, flush=True)
 
 
 if __name__ == "__main__":

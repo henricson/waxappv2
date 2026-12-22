@@ -17,6 +17,26 @@ private struct HeightPreferenceKey: PreferenceKey {
   }
 }
 
+/// Reports where a long press starts, then every point it moves to. A tap gesture
+/// ignores long presses, and UIKit's recognizer leaves the map's own panning alone.
+private struct MapLongPressGesture: UIGestureRecognizerRepresentable {
+  let onPress: (_ point: CGPoint, _ isFirst: Bool) -> Void
+
+  func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+    UILongPressGestureRecognizer()
+  }
+
+  func handleUIGestureRecognizerAction(
+    _ recognizer: UILongPressGestureRecognizer, context: Context
+  ) {
+    switch recognizer.state {
+    case .began: onPress(context.converter.localLocation, true)
+    case .changed: onPress(context.converter.localLocation, false)
+    default: break
+    }
+  }
+}
+
 struct MapSelectView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(LocationStore.self) private var locationStore: LocationStore
@@ -24,6 +44,8 @@ struct MapSelectView: View {
   // Default to a zoomed-out view if no location exists
   @State private var position: MapCameraPosition = .automatic
   @State private var selectedCoordinate: CLLocationCoordinate2D?
+  /// Goes up each time a long press drops a pin, for the haptic.
+  @State private var pinDropCount = 0
 
   @State private var searchQuery: String = ""
   @StateObject private var searchModel = PlaceSearchModel()
@@ -66,6 +88,20 @@ struct MapSelectView: View {
                 }
               }
           )
+          // Press and hold drops the pin too, as in Apple Maps, and it follows the finger.
+          .gesture(
+            MapLongPressGesture { point, isFirst in
+              guard let coordinate = proxy.convert(point, from: .local) else { return }
+              if isFirst {
+                isSearchFocused = false
+                pinDropCount += 1
+                withAnimation { selectedCoordinate = coordinate }
+              } else {
+                selectedCoordinate = coordinate
+              }
+            }
+          )
+          .sensoryFeedback(.impact, trigger: pinDropCount)
         }
 
         // Bottom Controls Layer

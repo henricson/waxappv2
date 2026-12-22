@@ -1,1 +1,1 @@
-skidvalla,klister,längdskidor,fästvalla,glidvalla,swix,rode,snö,vallatips,widget,grundvalla
+valla,vallatips,vallning,klister,fästvalla,glidvalla,hårdvalla,längd,fäste,swix,rode,snö,skidspår

@@ -138,17 +138,38 @@ platform :ios do
     )
   end
 
-  desc "Upload framed screenshots only — no binary, no text, no submission"
+  desc "Replace the iPhone and iPad screenshots only — iPhone Duo is left alone, no submission"
   lane :screenshots do
+    require "spaceship"
+
+    key = asc_key
+    app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+    version = app&.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+    unless version&.version_string == marketing_version
+      UI.user_error!("Editable App Store version is #{version&.version_string.inspect}, expected #{marketing_version}")
+    end
+
+    # `overwrite_screenshots` would delete every set in a language, iPhone Duo included,
+    # so clear just the two sets this lane fills.
+    locales = Dir.children(File.join(FASTLANE_DIR, "screenshots"))
+    version.get_app_store_version_localizations.each do |localization|
+      next unless locales.include?(localization.locale)
+      localization.get_app_screenshot_sets.each do |set|
+        next unless %w[APP_IPHONE_67 APP_IPAD_PRO_3GEN_129].include?(set.screenshot_display_type)
+        set.delete!
+        UI.message("Cleared #{localization.locale} #{set.screenshot_display_type}")
+      end
+    end
+
     upload_to_app_store(
-      api_key: asc_key,
+      api_key: key,
       app_identifier: BUNDLE_ID,
       app_version: marketing_version,
       screenshots_path: File.join(FASTLANE_DIR, "screenshots"),
       skip_binary_upload: true,
       skip_metadata: true,
       skip_app_version_update: true,
-      overwrite_screenshots: true,
+      overwrite_screenshots: false,
       submit_for_review: false,
       precheck_include_in_app_purchases: false,
       run_precheck_before_submit: false,

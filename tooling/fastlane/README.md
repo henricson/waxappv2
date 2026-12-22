@@ -45,7 +45,7 @@ Upload App Store text only — no binary, no screenshots, no submission
 [bundle exec] fastlane ios screenshots
 ```
 
-Upload framed screenshots only — no binary, no text, no submission
+Replace the iPhone and iPad screenshots only — iPhone Duo is left alone, no submission
 
 ### ios duo_screenshots
 

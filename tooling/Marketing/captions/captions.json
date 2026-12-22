@@ -21,6 +21,60 @@
     "ru": "Красногорск",
     "sk": "Štrbské Pleso"
   },
+  "coordinates": {
+    "en-US": [
+      59.9639,
+      10.668
+    ],
+    "no": [
+      59.9639,
+      10.668
+    ],
+    "sv": [
+      61.007,
+      14.543
+    ],
+    "fi": [
+      60.9836,
+      25.6297
+    ],
+    "de-DE": [
+      47.3296,
+      11.188
+    ],
+    "fr-FR": [
+      46.4846,
+      6.062
+    ],
+    "fr-CA": [
+      47.0766,
+      -70.907
+    ],
+    "it": [
+      46.2833,
+      11.5167
+    ],
+    "cs": [
+      50.7925,
+      15.1425
+    ],
+    "pl": [
+      50.8167,
+      15.4333
+    ],
+    "ja": [
+      42.951,
+      141.441
+    ],
+    "ru": [
+      55.82,
+      37.33
+    ],
+    "sk": [
+      49.123,
+      20.064
+    ]
+  },
   "slides": [
     {
       "scene": "01-grip",
@@ -32,19 +86,19 @@
         "GGDemoPlace": "Holmenkollen, Oslo"
       },
       "en-US": {
-        "headline": "The right wax, worked out automatically",
+        "headline": "Turns the weather\ninto the right wax",
         "subhead": "Ten days of local weather, read for you"
       },
       "no": {
-        "headline": "Riktig smøring, automatisk utledet",
+        "headline": "Gjør værdata om\ntil riktig smøring",
         "subhead": "Vi leser ti dager med vær der du går"
       },
       "sv": {
-        "headline": "Rätt valla, automatiskt framtagen",
+        "headline": "Gör väderdata\ntill rätt valla",
         "subhead": "Vi läser tio dagars väder där du åker"
       },
       "fi": {
-        "headline": "Oikea voide, automaattisesti päätelty",
+        "headline": "Muuttaa säätiedot\noikeaksi voiteeksi",
         "subhead": "Luemme kymmenen päivän sään hiihtopaikaltasi"
       },
       "is": {
@@ -52,131 +106,199 @@
         "subhead": "Við lesum tíu daga veður þar sem þú gengur"
       },
       "de-DE": {
-        "headline": "Das richtige Wachs – automatisch",
+        "headline": "Macht aus Wetterdaten\ndas richtige Wachs",
         "subhead": "Zehn Tage lokales Wetter für dich ausgewertet"
       },
       "fr-FR": {
-        "headline": "Le bon fart, calculé automatiquement",
+        "headline": "La météo vous dit\nquel fart choisir",
         "subhead": "Dix jours de météo locale analysés pour vous"
       },
       "fr-CA": {
-        "headline": "Le bon fart, calculé automatiquement",
+        "headline": "La météo vous dit\nquel fart choisir",
         "subhead": "Dix jours de météo locale analysés pour vous"
       },
       "it": {
-        "headline": "La sciolina giusta, in automatico",
+        "headline": "Dal meteo alla\nsciolina giusta",
         "subhead": "Dieci giorni di meteo locale, letti per te"
       },
       "cs": {
-        "headline": "Správný vosk, vybraný automaticky",
+        "headline": "Z počasí určí\nsprávný vosk",
         "subhead": "Analyzujeme deset dní počasí tam, kde jezdíte"
       },
       "pl": {
-        "headline": "Właściwy smar, dobrany automatycznie",
+        "headline": "Z pogody wylicza\nwłaściwy smar",
         "subhead": "Analizujemy 10 dni lokalnej pogody za Ciebie"
       },
       "ja": {
-        "headline": "最適なワックスを​自動で判定",
+        "headline": "天気データから\n最適なワックスを算出",
         "subhead": "現地10日間の気象データを自動解析"
       },
       "ru": {
-        "headline": "Точная смазка — автоматически",
+        "headline": "По погоде вычислит\nнужную мазь",
         "subhead": "Анализ погоды за десять дней там, где вы катаетесь"
       },
       "sk": {
-        "headline": "Správny vosk, určený automaticky",
+        "headline": "Z počasia určí\nsprávny vosk",
         "subhead": "Vyhodnocujeme desať dní miestneho počasia"
       }
     },
     {
-      "scene": "02-glide",
-      "showsLogo": false,
-      "launch": {
-        "GGDemoDomain": "glide",
-        "GGDemoTemperature": "-8",
-        "GGDemoSnowType": "2",
-        "GGDemoSeries": "swix.PS,swix.HSL,swix.TS"
-      },
-      "en-US": {
-        "headline": "Hard wax, klister and glide",
-        "subhead": "Grip and glide in one app"
-      },
-      "no": {
-        "headline": "Både voks, klister og glider",
-        "subhead": "Feste og glid i samme app"
-      },
-      "sv": {
-        "headline": "Både hårdvalla, klister och glid",
-        "subhead": "Fäste och glid i samma app"
-      },
-      "fi": {
-        "headline": "Pitovoiteet, klisterit ja luistovoiteet",
-        "subhead": "Pito ja luisto samassa sovelluksessa"
-      },
-      "is": {
-        "headline": "Bæði vax, klístur og rennsli",
-        "subhead": "Festi og rennsli í einu appi"
-      },
-      "de-DE": {
-        "headline": "Hartwachs, Klister und Gleitwachs",
-        "subhead": "Steig- und Gleitwachs in einer App"
-      },
-      "fr-FR": {
-        "headline": "Fart solide, klister et glisse",
-        "subhead": "Retenue et glisse dans une seule app"
-      },
-      "fr-CA": {
-        "headline": "Fart solide, klister et glisse",
-        "subhead": "Retenue et glisse dans une seule app"
-      },
-      "it": {
-        "headline": "Sciolina, klister e scorrimento",
-        "subhead": "Tenuta e scorrimento in un'unica app"
-      },
-      "cs": {
-        "headline": "Tuhý vosk, klistr i parafín",
-        "subhead": "Odraz a skluz v jedné aplikaci"
-      },
-      "pl": {
-        "headline": "Smar twardy, klister i parafina",
-        "subhead": "Trzymanie i poślizg w jednej aplikacji"
-      },
-      "ja": {
-        "headline": "ハード・クリスター・​グライド対応",
-        "subhead": "グリップも滑走も、このアプリひとつで"
-      },
-      "ru": {
-        "headline": "Мазь, клистер и парафин",
-        "subhead": "Держание и скольжение в одном приложении"
-      },
-      "sk": {
-        "headline": "Tuhý vosk, klistr aj sklzný vosk",
-        "subhead": "Odraz aj sklz v jednej aplikácii"
-      }
-    },
-    {
-      "scene": "03-klister",
+      "scene": "02-widgets",
       "showsLogo": false,
       "launch": {
         "GGDemoDomain": "grip",
-        "GGDemoTemperature": "0",
-        "GGDemoSnowType": "6",
-        "GGDemoSeries": "swix.KX,swix.KN"
+        "GGDemoTemperature": "-6",
+        "GGDemoSnowType": "2",
+        "GGDemoPlace": "Holmenkollen, Oslo"
       },
       "en-US": {
-        "headline": "Accounts for local conditions",
+        "headline": "The forecast shows\nwhen to rewax",
+        "subhead": "Widgets for your Home Screen and Lock Screen"
+      },
+      "no": {
+        "headline": "Varselet viser når\ndu bør smøre om",
+        "subhead": "Widgets på Hjem-skjermen og låseskjermen"
+      },
+      "sv": {
+        "headline": "Prognosen visar när\ndu bör valla om",
+        "subhead": "Widgetar på hemskärmen och låsskärmen"
+      },
+      "fi": {
+        "headline": "Ennuste kertoo\nvoiteen vaihtohetken",
+        "subhead": "Widgetit Koti-valikkoon ja lukitulle näytölle"
+      },
+      "is": {
+        "headline": "Réttur áburður, stund fyrir stund",
+        "subhead": "Græjur á heimaskjá og lásskjá"
+      },
+      "de-DE": {
+        "headline": "Die Prognose zeigt,\nwann du neu wachst",
+        "subhead": "Widgets für Home- und Sperrbildschirm"
+      },
+      "fr-FR": {
+        "headline": "Les prévisions disent\nquand refarter",
+        "subhead": "Widgets pour l’écran d’accueil et l’écran verrouillé"
+      },
+      "fr-CA": {
+        "headline": "Les prévisions disent\nquand refarter",
+        "subhead": "Widgets pour l’écran d’accueil et l’écran de verrouillage"
+      },
+      "it": {
+        "headline": "Vedi dalle previsioni\nquando cambiare",
+        "subhead": "Widget per la schermata Home e di blocco"
+      },
+      "cs": {
+        "headline": "Předpověď ukáže,\nkdy přemazat",
+        "subhead": "Widgety na plochu a zamčenou obrazovku"
+      },
+      "pl": {
+        "headline": "Prognoza pokaże,\nkiedy zmienić smar",
+        "subhead": "Widżety na ekran początkowy i ekran blokady"
+      },
+      "ja": {
+        "headline": "予報でわかる\n塗り替えどき",
+        "subhead": "ホーム画面とロック画面のウィジェット"
+      },
+      "ru": {
+        "headline": "Прогноз покажет,\nкогда перемазать",
+        "subhead": "Виджеты для экрана «Домой» и экрана блокировки"
+      },
+      "sk": {
+        "headline": "Predpoveď ukáže,\nkedy premazať",
+        "subhead": "Widgety na plochu a zamknutú obrazovku"
+      }
+    },
+    {
+      "scene": "03-prep",
+      "showsLogo": false,
+      "launch": {
+        "GGDemoScreen": "prep",
+        "GGDemoDomain": "glide",
+        "GGDemoTemperature": "-6",
+        "GGDemoSnowType": "2",
+        "GGDemoPlace": "Holmenkollen, Oslo"
+      },
+      "en-US": {
+        "headline": "How to wax,\nstep by step",
+        "subhead": "Which wax, where, and in what order"
+      },
+      "no": {
+        "headline": "Slik smører du,\nsteg for steg",
+        "subhead": "Hvilken smøring, hvor og i hvilken rekkefølge"
+      },
+      "sv": {
+        "headline": "Så vallar du,\nsteg för steg",
+        "subhead": "Vilken valla, var och i vilken ordning"
+      },
+      "fi": {
+        "headline": "Näin voitelet\nvaihe vaiheelta",
+        "subhead": "Mikä voide, mihin ja missä järjestyksessä"
+      },
+      "is": {
+        "headline": "Berðu á skíðin skref fyrir skref",
+        "subhead": "Hvaða áburður, hvar og í hvaða röð"
+      },
+      "de-DE": {
+        "headline": "So wachst du\nSchritt für Schritt",
+        "subhead": "Welches Wachs, wohin und in welcher Reihenfolge"
+      },
+      "fr-FR": {
+        "headline": "Comment farter,\nétape par étape",
+        "subhead": "Quel fart, où et dans quel ordre"
+      },
+      "fr-CA": {
+        "headline": "Comment farter,\nétape par étape",
+        "subhead": "Quel fart, où et dans quel ordre"
+      },
+      "it": {
+        "headline": "Come sciolinare,\npasso dopo passo",
+        "subhead": "Quale sciolina, dove e in che ordine"
+      },
+      "cs": {
+        "headline": "Jak mazat\nkrok za krokem",
+        "subhead": "Který vosk, kam a v jakém pořadí"
+      },
+      "pl": {
+        "headline": "Jak smarować\nkrok po kroku",
+        "subhead": "Jaki smar, gdzie i w jakiej kolejności"
+      },
+      "ja": {
+        "headline": "塗り方を\nステップごとに案内",
+        "subhead": "どのワックスを、どこに、どの順番で"
+      },
+      "ru": {
+        "headline": "Как мазать лыжи\nшаг за шагом",
+        "subhead": "Какая мазь, куда и в каком порядке"
+      },
+      "sk": {
+        "headline": "Ako mazať\nkrok za krokom",
+        "subhead": "Ktorý vosk, kam a v akom poradí"
+      }
+    },
+    {
+      "scene": "04-klister",
+      "showsLogo": false,
+      "launch": {
+        "GGDemoDomain": "grip",
+        "GGDemoTemperature": "2",
+        "GGDemoSnowType": "7",
+        "GGDemoSeries": "swix.KX,swix.KN",
+        "GGDemoPlace": "Holmenkollen, Oslo"
+      },
+      "en-US": {
+        "headline": "Ten days of weather\nbehind every pick",
         "subhead": "Thaws, rain and overnight frost change the answer"
       },
       "no": {
-        "headline": "Tar hensyn til lokale forhold",
+        "headline": "Ti dager med vær\nbak hvert valg",
         "subhead": "Mildvær, regn og nattefrost endrer svaret"
       },
       "sv": {
-        "headline": "Tar hänsyn till lokala förhållanden",
+        "headline": "Tio dagars väder\nbakom varje val",
         "subhead": "Töväder, regn och nattfrost ändrar svaret"
       },
       "fi": {
-        "headline": "Huomioi paikalliset olosuhteet",
+        "headline": "Kymmenen päivän sää\njoka valinnan takana",
         "subhead": "Suojasää, sade ja yöpakkanen muuttavat vastausta"
       },
       "is": {
@@ -184,127 +306,129 @@
         "subhead": "Þíða, rigning og næturfrost breyta svarinu"
       },
       "de-DE": {
-        "headline": "Berücksichtigt lokale Bedingungen",
+        "headline": "Zehn Tage Wetter\nhinter jeder Wahl",
         "subhead": "Tauwetter, Regen und Nachtfrost ändern das Ergebnis"
       },
       "fr-FR": {
-        "headline": "Adapté aux conditions locales",
+        "headline": "Dix jours de météo\nderrière chaque choix",
         "subhead": "Redoux, pluie et regel nocturne changent la donne"
       },
       "fr-CA": {
-        "headline": "Adapté aux conditions locales",
+        "headline": "Dix jours de météo\nderrière chaque choix",
         "subhead": "Redoux, pluie et gel nocturne changent la donne"
       },
       "it": {
-        "headline": "Tiene conto delle condizioni locali",
+        "headline": "Dieci giorni di meteo\ndietro ogni scelta",
         "subhead": "Disgelo, pioggia e gelate notturne cambiano la scelta"
       },
       "cs": {
-        "headline": "Zohledňuje místní podmínky",
+        "headline": "Za každou volbou je\ndeset dní počasí",
         "subhead": "Obleva, déšť i noční mráz mění volbu vosku"
       },
       "pl": {
-        "headline": "Uwzględnia lokalne warunki",
+        "headline": "Za każdym wyborem\n10 dni pogody",
         "subhead": "Odwilż, deszcz i nocny mróz zmieniają wybór"
       },
       "ja": {
-        "headline": "現地の雪質変化まで考慮",
+        "headline": "10日間の天気を\nもとに選定",
         "subhead": "融雪・雨・夜間の再凍結を反映"
       },
       "ru": {
-        "headline": "Учитывает местные условия",
+        "headline": "В каждом выборе —\nдесять дней погоды",
         "subhead": "Оттепель, дождь и ночной мороз меняют выбор"
       },
       "sk": {
-        "headline": "Započítava miestne podmienky",
+        "headline": "Za každou voľbou je\ndesať dní počasia",
         "subhead": "Odmäk, dážď aj nočný mráz menia výber"
       }
     },
     {
-      "scene": "04-explain",
+      "scene": "05-glide",
       "showsLogo": false,
       "launch": {
-        "GGDemoDomain": "grip",
-        "GGDemoTemperature": "-2",
-        "GGDemoSnowType": "5"
+        "GGDemoDomain": "glide",
+        "GGDemoTemperature": "-8",
+        "GGDemoSnowType": "2",
+        "GGDemoSeries": "swix.PS,swix.HSL,swix.TS",
+        "GGDemoPlace": "Holmenkollen, Oslo"
       },
       "en-US": {
-        "headline": "Advanced snow algorithm",
-        "subhead": "Snow type worked out from today's weather and the past ten days"
+        "headline": "Finds the right\nglide wax too",
+        "subhead": "Grip and glide in one app"
       },
       "no": {
-        "headline": "Avansert snø-algoritme",
-        "subhead": "Snøtypen utledes fra været nå og de siste ti dagene"
+        "headline": "Finner riktig\nglider også",
+        "subhead": "Feste og glid i samme app"
       },
       "sv": {
-        "headline": "Avancerad snöalgoritm",
-        "subhead": "Snötypen räknas ut från dagens väder och de senaste tio dagarna"
+        "headline": "Hittar rätt\nglidvalla också",
+        "subhead": "Fäste och glid i samma app"
       },
       "fi": {
-        "headline": "Edistynyt lumialgoritmi",
-        "subhead": "Lumityyppi päätellään tämän päivän ja kymmenen edellisen päivän säästä"
+        "headline": "Löytää myös\noikean luistovoiteen",
+        "subhead": "Pito ja luisto samassa sovelluksessa"
       },
       "is": {
-        "headline": "Háþróað snjóreiknirit",
-        "subhead": "Snjógerðin fundin út frá veðri dagsins og síðustu tíu daga"
+        "headline": "Bæði vax, klístur og rennsli",
+        "subhead": "Festi og rennsli í einu appi"
       },
       "de-DE": {
-        "headline": "Fortschrittlicher Schnee-Algorithmus",
-        "subhead": "Schneeart aus aktuellem Wetter und den letzten zehn Tagen"
+        "headline": "Findet auch das\nrichtige Gleitwachs",
+        "subhead": "Steig- und Gleitwachs in einer App"
       },
       "fr-FR": {
-        "headline": "Algorithme neige avancé",
-        "subhead": "Type de neige déduit de la météo du jour et des dix derniers jours"
+        "headline": "Trouve aussi\nle fart de glisse",
+        "subhead": "Retenue et glisse dans une seule app"
       },
       "fr-CA": {
-        "headline": "Algorithme de neige avancé",
-        "subhead": "Type de neige déduit de la météo du jour et des dix derniers jours"
+        "headline": "Trouve aussi\nle fart de glisse",
+        "subhead": "Retenue et glisse dans une seule app"
       },
       "it": {
-        "headline": "Algoritmo neve avanzato",
-        "subhead": "Tipo di neve calcolato dal meteo di oggi e degli ultimi dieci giorni"
+        "headline": "Trova anche la\nparaffina giusta",
+        "subhead": "Tenuta e scorrimento in un'unica app"
       },
       "cs": {
-        "headline": "Pokročilý algoritmus sněhu",
-        "subhead": "Typ sněhu určený z dnešního i desetidenního počasí"
+        "headline": "Najde i správný\nskluzný vosk",
+        "subhead": "Odraz a skluz v jedné aplikaci"
       },
       "pl": {
-        "headline": "Zaawansowany algorytm śniegu",
-        "subhead": "Typ śniegu wyznaczany z dzisiejszej pogody i ostatnich 10 dni"
+        "headline": "Dobierze też smar\nna poślizg",
+        "subhead": "Trzymanie i poślizg w jednej aplikacji"
       },
       "ja": {
-        "headline": "高度な雪質解析​アルゴリズム",
-        "subhead": "今日と過去10日間の天気から雪質を推定"
+        "headline": "グライドワックスも\n最適なものを",
+        "subhead": "グリップも滑走も、このアプリひとつで"
       },
       "ru": {
-        "headline": "Точный алгоритм оценки снега",
-        "subhead": "Тип снега определяется по погоде сегодня и за 10 дней"
+        "headline": "Подберёт\nи парафин",
+        "subhead": "Держание и скольжение в одном приложении"
       },
       "sk": {
-        "headline": "Pokročilý algoritmus snehu",
-        "subhead": "Typ snehu určený z dnešného počasia a posledných desiatich dní"
+        "headline": "Nájde aj správny\nsklzný vosk",
+        "subhead": "Odraz aj sklz v jednej aplikácii"
       }
     },
     {
-      "scene": "05-library",
+      "scene": "06-library",
       "showsLogo": false,
       "launch": {
         "GGDemoScreen": "library"
       },
       "en-US": {
-        "headline": "Choose the wax you have on hand",
+        "headline": "Picks from the wax\nyou already own",
         "subhead": "Swix and Rode, grip and glide"
       },
       "no": {
-        "headline": "Velg de smøringene du har tilgjengelig",
+        "headline": "Velger blant\nsmøringen du har",
         "subhead": "Swix og Rode, feste og glid"
       },
       "sv": {
-        "headline": "Välj de vallor du har tillgängliga",
+        "headline": "Väljer bland\nvallan du har",
         "subhead": "Swix och Rode, fäste och glid"
       },
       "fi": {
-        "headline": "Valitse voiteet, jotka sinulla on",
+        "headline": "Valitsee voiteista,\njotka omistat",
         "subhead": "Swix ja Rode, pito ja luisto"
       },
       "is": {
@@ -312,62 +436,62 @@
         "subhead": "Swix og Rode, festi og rennsli"
       },
       "de-DE": {
-        "headline": "Wähle das Wachs, das du besitzt",
+        "headline": "Wählt aus den\nWachsen, die du hast",
         "subhead": "Swix und Rode, Steig- und Gleitwachs"
       },
       "fr-FR": {
-        "headline": "Choisissez les farts que vous avez",
+        "headline": "Choisit parmi\nvos propres farts",
         "subhead": "Swix et Rode, retenue et glisse"
       },
       "fr-CA": {
-        "headline": "Choisissez les farts sous la main",
+        "headline": "Choisit parmi\nvos propres farts",
         "subhead": "Swix et Rode, retenue et glisse"
       },
       "it": {
-        "headline": "Scegli le scioline che possiedi",
+        "headline": "Sceglie tra le\nscioline che hai",
         "subhead": "Swix e Rode, tenuta e scorrimento"
       },
       "cs": {
-        "headline": "Vyberte vosky, které máte doma",
+        "headline": "Vybírá z vosků,\nkteré máte",
         "subhead": "Swix a Rode, na odraz i skluz"
       },
       "pl": {
-        "headline": "Wybierz smary, które masz",
+        "headline": "Wybiera ze smarów,\nktóre masz",
         "subhead": "Swix i Rode — trzymanie i poślizg"
       },
       "ja": {
-        "headline": "手持ちのワックスから提案",
+        "headline": "手持ちの\nワックスから選択",
         "subhead": "Swix・Rodeのグリップ＆グライドに対応"
       },
       "ru": {
-        "headline": "Выберите смазки из своего набора",
+        "headline": "Выбирает из мазей,\nкоторые у вас есть",
         "subhead": "Swix и Rode — держание и скольжение"
       },
       "sk": {
-        "headline": "Vyberte si vosky, ktoré máte",
+        "headline": "Vyberá z voskov,\nktoré máte",
         "subhead": "Swix a Rode, na odraz aj na sklz"
       }
     },
     {
-      "scene": "06-map",
+      "scene": "07-map",
       "showsLogo": false,
       "launch": {
         "GGDemoScreen": "map"
       },
       "en-US": {
-        "headline": "Check conditions on the trail",
+        "headline": "Check the snow\nbefore you drive",
         "subhead": "Anywhere – before you head out"
       },
       "no": {
-        "headline": "Sjekk forholdene i løypa",
+        "headline": "Sjekk føret før\ndu kjører dit",
         "subhead": "Hvor som helst – før du drar"
       },
       "sv": {
-        "headline": "Kolla förhållandena i spåret",
+        "headline": "Kolla föret innan\ndu åker dit",
         "subhead": "Var som helst – innan du åker"
       },
       "fi": {
-        "headline": "Tarkista ladun olosuhteet",
+        "headline": "Tarkista keli\nennen lähtöä",
         "subhead": "Missä tahansa – ennen lähtöä"
       },
       "is": {
@@ -375,39 +499,39 @@
         "subhead": "Hvar sem er – áður en þú ferð"
       },
       "de-DE": {
-        "headline": "Bedingungen auf der Loipe prüfen",
+        "headline": "Prüf den Schnee,\nbevor du losfährst",
         "subhead": "Überall – schon vor dem Start"
       },
       "fr-FR": {
-        "headline": "Vérifiez les conditions sur les pistes",
+        "headline": "Vérifiez la neige\navant de partir",
         "subhead": "N’importe où — avant de partir"
       },
       "fr-CA": {
-        "headline": "Vérifiez les conditions en sentier",
+        "headline": "Vérifiez la neige\navant de partir",
         "subhead": "N’importe où — avant de partir"
       },
       "it": {
-        "headline": "Controlla le condizioni in pista",
+        "headline": "Controlla la neve\nprima di partire",
         "subhead": "Ovunque – prima di partire"
       },
       "cs": {
-        "headline": "Zjistěte podmínky ve stopě",
+        "headline": "Zjistěte stav sněhu,\nnež vyrazíte",
         "subhead": "Kdekoliv – ještě než vyrazíte"
       },
       "pl": {
-        "headline": "Sprawdź warunki na trasie",
+        "headline": "Sprawdź śnieg,\nzanim wyruszysz",
         "subhead": "W dowolnym miejscu — zanim ruszysz"
       },
       "ja": {
-        "headline": "コースの雪質を​事前チェック",
+        "headline": "出かける前に\n雪質をチェック",
         "subhead": "出発前に、どこでも地図から確認"
       },
       "ru": {
-        "headline": "Проверьте условия на трассе",
+        "headline": "Проверьте снег\nперед выездом",
         "subhead": "В любой точке — ещё до выхода из дома"
       },
       "sk": {
-        "headline": "Skontrolujte podmienky na trati",
+        "headline": "Zistite stav snehu,\nskôr než vyrazíte",
         "subhead": "Kdekoľvek – ešte pred odchodom"
       }
     }

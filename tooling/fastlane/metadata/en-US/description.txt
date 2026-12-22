@@ -1,33 +1,30 @@
-The right wax, worked out automatically.
+Stop guessing which wax to use.
 
-GetGrip reads ten days of weather for exactly where you ski, works out what the snow has actually become, and matches it to the wax you own. No guessing from the air temperature alone.
+GetGrip reads ten days of weather right where you ski, works out what the snow has turned into, and picks the best match from the wax you own. Open the app, grab the wax, go skiing.
 
-GRIP, KLISTER AND GLIDE
-One tap switches between kick wax and glide wax. Every recommendation gives you a clear first choice, the other waxes that also cover the temperature, and the base to lay down first — a klister base under klister, a base wax under hard wax on coarse snow, base prep under glide on abrasive or very cold snow.
+KNOW WHAT TO USE NOW
+• One clear first choice for grip and one for glide, plus the others that work
+• The base to put on first, when the snow calls for one
+• Fresh snow, a thaw, rain or a hard frost overnight: GetGrip looks at what happened to the snow, not just today’s temperature
 
-ACCOUNTS FOR LOCAL CONDITIONS
-Fresh snow, a thaw, rain on snow, a hard refreeze overnight: each leaves the snowpack in a different state and wants a different wax. GetGrip tracks snowfall, rain, thaw-freeze cycles, temperature trends and humidity to tell new snow from fine-grained from a refrozen crust. For glide you choose between new, fine-grained, coarse and wet snow — the distinctions that actually change a glide wax.
+KNOW WHEN TO CHANGE
+• See which wax suits each of the coming hours, and when to switch
+• Keep it on your Home Screen and Lock Screen with widgets
+• Drop a pin on the map to check a trail before you leave home
 
-THE WAX YOU HAVE
-Select the lines you own — Swix V, VP, universal, KX and Nero klister, Performance Speed, High Speed, Top Speed, base prep, and Rode hard wax and klister — and GetGrip only suggests something you can reach for. A kit that's easy to buy where you live is pre-selected for you from the start; tap Skip and you're ready.
+GET IT ON RIGHT
+• A step-by-step guide for today’s snow: clean, base, wax, cool down
+• Choose grip only, or glide and grip
+• Ask Siri: “How do I prep my skis with GetGrip?”
 
-SCRUB THE TEMPERATURE
-Drag the chart under the glass loupe to see how the choice changes degree by degree, with a gentle tick for every degree. Tap any wax to see its full temperature range per snow type and how to apply it.
+THE WAX YOU ALREADY HAVE
+Hard wax, klister and glide wax from Swix and Rode. Tick the lines in your wax box and GetGrip only suggests those. Wax that’s easy to find where you live is already ticked, so you can start right away.
 
-HOUR BY HOUR, STEP BY STEP
-See which wax suits each of the coming hours and when to switch. Then follow the prep guide – clean, base, wax, cool down – and tick off each step. Most days that is grip only; add the glide when it’s time. Or ask Siri how to prep your skis.
+WHAT IF IT GETS COLDER?
+Try another temperature or snow type and watch the choice change. Tap any wax to see its temperature range and how to apply it.
 
-ON YOUR HOME AND LOCK SCREEN
-Widgets in every size show today's wax at a glance — grip, glide or both — for where you are, or for a trail you choose by name.
-
-ANYWHERE YOU SKI
-Use your location, or drop a pin on the map to check conditions at the trailhead before you leave home.
-
-SUBSCRIBE OR BUY ONCE
-Try everything free for 14 days. Then choose a monthly or yearly subscription, or unlock GetGrip for good with a single lifetime purchase. Purchases restore on all your devices with the same Apple Account.
-
-IN YOUR LANGUAGE
-English, Norwegian, Swedish, Finnish, Icelandic, German, French, Italian, Czech, Polish, Slovak, Russian and Japanese.
+START FREE
+Try the yearly plan free for 14 days. Prefer something else? Subscribe by the month, or buy GetGrip once and keep it.
 
 Weather from Apple Weather. Temperature ranges follow each manufacturer's published charts. Always test on snow — local conditions vary.
 

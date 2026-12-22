@@ -1,33 +1,30 @@
-Właściwy smar, dobrany automatycznie.
+Koniec ze zgadywaniem, czym posmarować.
 
-GetGrip analizuje dziesięć dni pogody dokładnie tam, gdzie biegasz na nartach, określa aktualny stan śniegu i dopasowuje go do smarów, które posiadasz. Koniec ze zgadywaniem na podstawie samej temperatury powietrza.
+GetGrip czyta dziesięć dni pogody dokładnie tam, gdzie biegasz, ustala, co stało się ze śniegiem, i wybiera najlepszy smar spośród tych, które masz. Otwórz aplikację, weź smar i ruszaj na trasę.
 
-TRZYMANIE, KLISTER I POŚLIZG
-Jednym stuknięciem przełączysz się między smarem na trzymanie a parafiną na poślizg. Każda rekomendacja podaje jasny pierwszy wybór, alternatywne smary pasujące do danej temperatury oraz odpowiedni smar podkładowy — klister podkładowy pod klister, podkład pod smar twardy na gruboziarnisty śnieg i przygotowanie ślizgu pod parafinę na ścierny lub bardzo zimny śnieg.
+WIESZ, CZYM SMAROWAĆ TERAZ
+• Jeden jasny pierwszy wybór na trzymanie i jeden na poślizg, a do tego inne pasujące smary
+• Podkład, który nałożyć najpierw, gdy śnieg tego wymaga
+• Świeży śnieg, odwilż, deszcz czy nocny mróz: GetGrip patrzy na to, co przeszedł śnieg, a nie tylko na termometr
 
-UWZGLĘDNIA LOKALNE WARUNKI
-Świeży śnieg, odwilż, deszcz na śnieg czy nocne przymrozki — każde z tych zjawisk zmienia pokrywę śnieżną i wymaga innego smaru. GetGrip śledzi opady śniegu i deszczu, cykle odwilży i zamarzania, trendy temperatur oraz wilgotność, aby odróżnić świeży śnieg od drobnoziarnistego i zmrożonej szreni. Dla poślizgu wybierasz spośród śniegu świeżego, drobnoziarnistego, gruboziarnistego i mokrego — dokładnie tych kategorii, które naprawdę wpływają na dobór parafiny.
+WIESZ, KIEDY ZMIENIĆ
+• Zobacz, który smar pasuje w najbliższych godzinach i kiedy go zmienić
+• Dzięki widżetom masz odpowiedź na ekranie głównym i ekranie blokady
+• Postaw pinezkę na mapie i sprawdź trasę przed wyjściem z domu
 
-SMARY, KTÓRE MASZ POD RĘKĄ
-Zaznacz serie, które posiadasz — Swix V, VP, klistery uniwersalne, KX i Nero, Performance Speed, High Speed, Top Speed, parafiny podkładowe oraz smary twarde i klistery Rode — a GetGrip zaproponuje wyłącznie to, po co możesz sięgnąć. Zestaw łatwo dostępny w Twoim regionie jest zaznaczony od startu; stuknij Pomiń i gotowe.
+SMARUJESZ JAK NALEŻY
+• Przewodnik krok po kroku na dzisiejszy śnieg: czyszczenie, podkład, smar, wystudzenie
+• Samo trzymanie albo poślizg i trzymanie
+• Każdy krok możesz odhaczyć
 
-PRZESUWAJ SKALĘ TEMPERATURY
-Przesuwaj wykres pod szklaną lupą, aby stopień po stopniu zobaczyć, jak zmienia się rekomendacja, z wyczuwalnym impulsem przy każdym stopniu. Stuknij dowolny smar, aby sprawdzić jego pełny zakres temperatur dla poszczególnych typów śniegu oraz instrukcję nakładania krok po kroku.
+SMARY, KTÓRE JUŻ MASZ
+Smary twarde, klistery i smary na poślizg marek Swix i Rode. Zaznacz, co masz w skrzynce, a GetGrip zaproponuje tylko to. Smary łatwo dostępne w Twojej okolicy są już zaznaczone, więc możesz zacząć od razu.
 
-GODZINA PO GODZINIE, KROK PO KROKU
-Zobacz, który smar pasuje w najbliższych godzinach i kiedy go zmienić. Potem wykonaj kroki przewodnika – czyszczenie, podkład, smar, wystudzenie – i odhaczaj je po kolei. Zwykle wystarczy trzymanie; poślizg dodaj, gdy trzeba.
+A JEŚLI SIĘ OCHŁODZI?
+Wypróbuj inną temperaturę lub rodzaj śniegu i zobacz, jak zmienia się wybór. Stuknij smar, aby zobaczyć jego zakres temperatur i sposób nakładania.
 
-NA EKRANIE GŁÓWNYM I EKRANIE BLOKADY
-Widżety w każdym rozmiarze pokazują smar dnia na pierwszy rzut oka — na trzymanie, na poślizg lub oba naraz — dla Twojej bieżącej lokalizacji albo dla wybranej z nazwy trasy.
-
-WSZĘDZIE, GDZIE BIEGASZ
-Użyj swojej lokalizacji lub postaw pinezkę na mapie, aby sprawdzić warunki na trasie biegowej jeszcze przed wyjściem z domu.
-
-SUBSKRYPCJA LUB ZAKUP JEDNORAZOWY
-Wypróbuj wszystko za darmo przez 14 dni. Następnie wybierz subskrypcję miesięczną lub roczną albo odblokuj GetGrip na stałe jednym zakupem dożywotnim. Zakupy przywracają się na wszystkich urządzeniach z tym samym kontem Apple.
-
-W TWOIM JĘZYKU
-Angielski, norweski, szwedzki, fiński, islandzki, niemiecki, francuski, włoski, czeski, polski, słowacki, rosyjski i japoński.
+ZACZNIJ ZA DARMO
+Wypróbuj subskrypcję roczną za darmo przez 14 dni. Wolisz inaczej? Subskrybuj co miesiąc albo kup GetGrip raz i zachowaj na stałe.
 
 Dane pogodowe dostarcza Apple Weather. Zakresy temperatur opierają się na oficjalnych tabelach producentów. Zawsze testuj narty na śniegu — lokalne warunki bywają zmienne.
 

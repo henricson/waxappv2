@@ -1,33 +1,30 @@
-Rätt valla, automatiskt framtagen.
+Sluta gissa vilken valla du ska ta.
 
-GetGrip läser tio dagars väder för precis där du åker, räknar ut vad snön faktiskt har blivit och matchar den mot vallan du har. Ingen gissning utifrån bara lufttemperaturen.
+GetGrip läser tio dagars väder precis där du åker, räknar ut vad snön har blivit och väljer det som passar bäst av vallan du har. Öppna appen, ta fram burken, ge dig ut i spåret.
 
-HÅRDVALLA, KLISTER OCH GLID
-Ett tryck växlar mellan fäste och glid. Varje rekommendation ger dig ett tydligt förstaval, de andra vallorna som också täcker temperaturen, och underlaget du ska lägga först – grundklister under klister, grundvalla under fästvalla på grov snö, grundvallning under glid på slitande eller mycket kall snö.
+VET VAD DU SKA VALLA MED NU
+• Ett tydligt förstaval för fäste och ett för glid, plus de andra som också fungerar
+• Vad du bör lägga under, när föret kräver det
+• Nysnö, töväder, regn eller hård frost i natt: GetGrip ser vad som har hänt med snön, inte bara på termometern
 
-TAR HÄNSYN TILL LOKALA FÖRHÅLLANDEN
-Nysnö, töväder, regn på snö, hård återfrysning över natten: varje tillstånd ger olika snö och kräver olika valla. GetGrip följer snöfall, regn, tövädercykler, temperaturutveckling och luftfuktighet för att skilja nysnö från finkornig från återfrusen skare. För glid väljer du mellan nysnö, finkornig, grov och blöt snö – skillnaderna som faktiskt ändrar glidvallan.
+VET NÄR DU BÖR BYTA
+• Se vilken valla som passar timme för timme och när det är dags att valla om
+• Ha svaret på hemskärmen och låsskärmen med widgetar
+• Sätt en nål på kartan och kolla spåret innan du åker hemifrån
 
-VALLAN DU HAR
-Bocka för serierna du har – Swix V, VP, universal-, KX- och Nero-klister, Performance Speed, High Speed, Top Speed, grundvallning, och Rode hårdvalla och klister – så föreslår GetGrip bara något du kan ta fram. Valla som är lätt att köpa i Sverige är förbockad från start; tryck Hoppa över, så är du klar.
+LÄGG PÅ DEN RÄTT
+• Steg-för-steg-guide för dagens snö: rengör, grunda, valla, kyl ner
+• Välj bara fäste, eller både glid och fäste
+• Fråga Siri: ”Hur vallar jag skidorna med GetGrip?”
 
-DRA I TEMPERATUREN
-Dra diagrammet under glasluppen och se hur valet ändras grad för grad, med ett litet klick för varje grad. Tryck på valfri valla för att se temperaturintervallen per snötyp och hur du lägger på den.
+VALLAN DU REDAN HAR
+Fästvalla, klister och glidvalla från Swix och Rode. Bocka för det du har i vallalådan, så föreslår GetGrip bara det. Valla som är lätt att få tag på i Sverige är redan förbockad, så du kan börja direkt.
 
-TIMME FÖR TIMME, STEG FÖR STEG
-Se vilken valla som passar timme för timme och när du bör byta. Följ sedan guiden – rengör, grunda, valla, kyl ner – och bocka av varje steg. De flesta dagar räcker fästet; ta med gliden när det behövs. Eller fråga Siri hur du vallar skidorna.
+OCH OM DET BLIR KALLARE?
+Prova en annan temperatur eller snötyp och se hur valet ändras. Tryck på en valla för att se temperaturintervallet och hur du lägger på den.
 
-PÅ HEM- OCH LÅSSKÄRMEN
-Widgetar i alla storlekar visar dagens valla direkt – fäste, glid eller båda – där du är, eller för ett spår du väljer med namn.
-
-VAR DU ÄN ÅKER
-Använd din plats, eller sätt en nål på kartan för att kolla förhållandena vid spårstarten innan du åker hemifrån.
-
-PRENUMERERA ELLER KÖP EN GÅNG
-Prova allt gratis i 14 dagar. Välj sedan månads- eller årsprenumeration, eller lås upp GetGrip för gott med ett enda livstidsköp. Köp återställs på alla dina enheter med samma Apple-konto.
-
-PÅ DITT SPRÅK
-Svenska, norska, finska, isländska, engelska, tyska, franska, italienska, tjeckiska, polska, slovakiska, ryska och japanska.
+BÖRJA GRATIS
+Prova årsprenumerationen gratis i 14 dagar. Vill du hellre något annat? Prenumerera månad för månad, eller köp GetGrip en gång och behåll den.
 
 Väderdata från Apple Väder. Temperaturintervallen följer tillverkarnas publicerade tabeller. Testa alltid på snön – lokala förhållanden varierar.
 
