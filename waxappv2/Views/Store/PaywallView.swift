@@ -46,23 +46,25 @@ struct PaywallView: View {
 
   var body: some View {
     NavigationStack {
-      ScrollView {
-        VStack(spacing: 22) {
-          PaywallShelf()
-            .frame(height: 180)
-            .padding(.top, 4)
-          header
-          benefits
-          plans
-          purchaseSection
-          footer
+      // Everything on one screen when there is room for it, with a smaller
+      // shelf when there is a little less. Only when neither fits (large text,
+      // a short window) does it scroll, and then the plans come first.
+      ViewThatFits(in: .vertical) {
+        page(shelfHeight: 270, spacing: 32)
+        page(shelfHeight: 180, spacing: 22)
+        page(shelfHeight: 120, spacing: 16)
+        ScrollView {
+          VStack(spacing: 22) {
+            header
+            plans
+            benefits
+          }
+          .modifier(PageMargins())
         }
-        .padding(.horizontal, 22)
-        .padding(.bottom, 20)
-        .frame(maxWidth: 560)
-        .frame(maxWidth: .infinity)
+        .scrollIndicatorsFlash(onAppear: true)
       }
-      .scrollIndicators(.hidden)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .safeAreaBar(edge: .bottom) { purchaseBar }
       .background { PaywallBackdrop().ignoresSafeArea() }
       .environment(\.colorScheme, .dark)
       #if os(iOS)
@@ -75,6 +77,29 @@ struct PaywallView: View {
       }
       .sensoryFeedback(.selection, trigger: selectedPlan)
     }
+    // iPad's default sheet is too short for the plans and the button.
+    .presentationSizing(.page)
+  }
+
+  private func page(shelfHeight: CGFloat, spacing: CGFloat) -> some View {
+    VStack(spacing: spacing) {
+      PaywallShelf(height: shelfHeight - 15)
+        .frame(height: shelfHeight)
+      header
+      benefits
+      plans
+    }
+    .modifier(PageMargins())
+  }
+
+  /// Always on screen, so the way forward never has to be scrolled to.
+  private var purchaseBar: some View {
+    VStack(spacing: 12) {
+      purchaseSection
+      footer
+    }
+    .modifier(PageMargins())
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
   }
 
   // MARK: - Header
@@ -207,16 +232,17 @@ struct PaywallView: View {
             .multilineTextAlignment(.center)
         }
 
-        Button("Restore Purchases") {
-          Task { await storeManager.restorePurchases() }
-        }
-        .font(.footnote.weight(.medium))
-        .foregroundStyle(.white.opacity(0.8))
-        .accessibilityIdentifier("restorePurchasesButton")
       } else {
         ProgressView("Loading...")
-          .padding(.vertical, 8)
+          .frame(minHeight: 54)
       }
+
+      Button("Restore Purchases") {
+        Task { await storeManager.restorePurchases() }
+      }
+      .font(.footnote.weight(.medium))
+      .foregroundStyle(.white.opacity(0.8))
+      .accessibilityIdentifier("restorePurchasesButton")
     }
   }
 
@@ -255,6 +281,17 @@ struct PaywallView: View {
   }
 }
 
+/// The paywall's column: comfortable to read, however wide the window.
+private struct PageMargins: ViewModifier {
+  func body(content: Content) -> some View {
+    content
+      .padding(.horizontal, 22)
+      .padding(.vertical, 8)
+      .frame(maxWidth: 560)
+      .frame(maxWidth: .infinity)
+  }
+}
+
 // MARK: - Backdrop
 
 /// Night-blue sky over two faint mountain ranges, the same ridge printed on
@@ -285,6 +322,8 @@ private struct PaywallBackdrop: View {
 /// Every few seconds one of them changes to another grade from its range,
 /// so the whole catalogue passes through without ever being busy.
 private struct PaywallShelf: View {
+  let height: CGFloat
+
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   /// One rotating set of products per slot: hard wax, klister, glide pack,
@@ -306,7 +345,7 @@ private struct PaywallShelf: View {
         WaxCatalog.product(withID: ids[(tick + index) % ids.count])
       }
 
-      WaxShelf(products: products, height: 165)
+      WaxShelf(products: products, height: height)
         .modifier(BobModifier(time: time, enabled: !reduceMotion))
     }
     .task {
@@ -376,15 +415,9 @@ private struct PlanCard: View {
           .contentTransition(.symbolEffect(.replace))
 
         VStack(alignment: .leading, spacing: 2) {
-          HStack(spacing: 8) {
-            Text(title).font(.body.weight(.semibold))
-            if let badge {
-              Text(badge)
-                .font(.caption2.weight(.semibold))
-                .padding(.horizontal, 7)
-                .padding(.vertical, 2)
-                .overlay(Capsule().strokeBorder(.white.opacity(0.55), lineWidth: 1))
-            }
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { heading }
+            VStack(alignment: .leading, spacing: 4) { heading }
           }
           if let detail {
             Text(detail)
@@ -401,6 +434,7 @@ private struct PlanCard: View {
       }
       .foregroundStyle(.white)
       .padding(.horizontal, 16)
+      .padding(.vertical, 8)
       .frame(minHeight: 62)
       .background(
         .white.opacity(isSelected ? 0.14 : 0.06),
@@ -414,6 +448,22 @@ private struct PlanCard: View {
     .buttonStyle(.plain)
     .animation(.smooth(duration: 0.2), value: isSelected)
     .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+  }
+
+  @ViewBuilder
+  private var heading: some View {
+    Text(title)
+      .font(.body.weight(.semibold))
+      .lineLimit(1)
+    if let badge {
+      Text(badge)
+        .font(.caption2.weight(.semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2)
+        .overlay(Capsule().strokeBorder(.white.opacity(0.55), lineWidth: 1))
+    }
   }
 }
 

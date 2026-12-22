@@ -10,7 +10,7 @@
 //  Swix VP-line: black tin and black lid, a large grey "VP" over the grade
 //                digits, and a grade-colour mountain ridge round the foot.
 //  Rode:         white lid, a white printed panel framed top and bottom by
-//                the grade colour, and the big blue Rode snowflake.
+//                the grade colour, and the big Rode snowflake in its own colour.
 //
 //  A 45 g tin is about 47 mm across and 70 mm tall with its lid on, so all
 //  three are drawn at that 2:3 proportion. Brand wordmarks are left off on
@@ -110,46 +110,41 @@ private struct Tin<Print: View>: View {
   }
 }
 
+/// A label wrapped round the tin's body, which is 2.91 radii tall.
+private func tinLabel(_ print: @escaping (LabelPrinter) -> Void) -> WrappedLabel {
+  WrappedLabel(
+    top: TinGeometry.bodyTop, radius: (TinGeometry.bodyRight - TinGeometry.bodyLeft) / 2,
+    rim: TinGeometry.rim, print: print)
+}
+
 // MARK: - Swix V tin
 
 struct WaxCanGraphic: View {
-  var bodyColor: Color
-  var bandColor: Color?
-  var code: String = ""
-
-  // The band climbs from low on the left to high on the right.
-  private let bandLeft: CGFloat = 0.74
-  private let bandRight: CGFloat = 0.30
-  private let bandThickness: CGFloat = 0.20
+  let product: WaxProduct
 
   var body: some View {
-    Tin(bodyColor: bodyColor, lidColor: .white) { body, height in
-      let band = bandColor ?? bodyColor.opacity(0.6)
-
-      ZStack(alignment: .topLeading) {
-        DiagonalBand(left: bandLeft, right: bandRight, thickness: bandThickness)
-          .fill(band)
+    let look = WaxPrint.vTin(product.code)
+    Tin(bodyColor: look.body, lidColor: .white) { _, height in
+      tinLabel { p in
+        // The band climbs from low on the left to high on the right.
+        let slope = Angle.degrees(-34)
+        let middle = CGPoint(x: 0, y: 1.50)
+        p.fill(p.band(through: middle, angle: slope, thickness: 0.60, length: 6), look.band)
 
         if PrintDetail.showsText(height: height) {
-          let angle = DiagonalBand.angle(left: bandLeft, right: bandRight, in: body.size)
-          let parts = PrintedCode.split(code)
-          PrintedCode(
-            letters: parts.letters, digits: parts.digits,
-            size: body.height * 0.16,
-            letterColor: band.isLight ? .black.opacity(0.8) : .white,
-            italic: true
-          )
-          .rotationEffect(angle)
-          .position(x: body.width * 0.50, y: body.height * ((bandLeft + bandRight) / 2 + bandThickness / 2))
-
-          Image(systemName: "figure.skiing.crosscountry")
-            .font(.system(size: body.height * 0.20, weight: .semibold))
-            .foregroundStyle(bodyColor.isLight ? Color.black.opacity(0.55) : .white)
-            .position(x: body.width * 0.72, y: body.height * 0.80)
+          p.text(
+            product.code, .condensed, cap: 0.42, at: middle, color: look.bandInk,
+            angle: slope, slant: 0.14, maxWidth: 1.7)
+          p.pictogram(LabelPictogram.skier, at: CGPoint(x: 0.62, y: 2.16), size: 0.74, color: look.ink)
+        }
+        if PrintDetail.showsNames(height: height), let name = WaxPrint.name(product) {
+          p.text(name, .small, cap: 0.155, at: CGPoint(x: -0.92, y: 0.46), color: look.ink, maxWidth: 1.5, anchor: .leading)
+          p.fill(p.rect(x: -0.92...0.30, y: 0.62...0.645), look.ink.opacity(0.7))
+        }
+        if PrintDetail.showsSmallPrint(height: height) {
+          p.temperatures(product, y: 2.74, color: look.ink, shift: 0.06)
         }
       }
-      .frame(width: body.width, height: body.height, alignment: .topLeading)
-      .offset(x: body.minX, y: body.minY)
     }
   }
 }
@@ -157,31 +152,27 @@ struct WaxCanGraphic: View {
 // MARK: - Swix VP tin
 
 struct WaxCanVPGraphic: View {
-  var gradeColor: Color
-  var code: String = ""
-
-  private let black = Color(white: 0.10)
+  let product: WaxProduct
 
   var body: some View {
-    Tin(bodyColor: black, lidColor: Color(white: 0.13)) { body, height in
-      ZStack(alignment: .topLeading) {
-        SwixRidge(top: 0.70, depth: 0.12, isBackdrop: true)
-          .fill(Color(white: 0.30))
-        SwixRidge(top: 0.76, depth: 0.12)
-          .fill(gradeColor)
+    let grade = WaxPrint.vpGrade(product.code)
+    Tin(bodyColor: Color(white: 0.10), lidColor: Color(white: 0.13)) { _, height in
+      tinLabel { p in
+        p.fill(p.ridge(top: 1.98, depth: 0.34, bottom: 3.2, isBackdrop: true), Color(white: 0.30))
+        p.fill(p.ridge(top: 2.12, depth: 0.34, bottom: 3.2), grade)
 
         if PrintDetail.showsText(height: height) {
-          let parts = PrintedCode.split(code)
-          PrintedCode(
-            letters: parts.letters, digits: parts.digits,
-            size: body.width * 0.40,
-            letterColor: Color(white: 0.55), digitColor: gradeColor
-          )
-          .position(x: body.width * 0.50, y: body.height * 0.40)
+          let code = PrintedCode.split(product.code)
+          p.text(code.letters, .condensed, cap: 0.60, at: CGPoint(x: -0.43, y: 1.20), color: Color(white: 0.60), maxWidth: 0.80)
+          p.text(code.digits, .condensed, cap: 0.60, at: CGPoint(x: 0.43, y: 1.20), color: grade, maxWidth: 0.80)
+        }
+        if PrintDetail.showsNames(height: height) {
+          p.fill(p.rect(x: -0.84...0.84, y: 1.62...1.65), grade)
+        }
+        if PrintDetail.showsSmallPrint(height: height) {
+          p.temperatures(product, y: 2.72, color: grade.contrastingTextColor.opacity(0.85))
         }
       }
-      .frame(width: body.width, height: body.height, alignment: .topLeading)
-      .offset(x: body.minX, y: body.minY)
     }
   }
 }
@@ -189,64 +180,42 @@ struct WaxCanVPGraphic: View {
 // MARK: - Rode tin
 
 struct RodeCanGraphic: View {
-  var gradeColor: Color
-  var code: String = ""
-
-  static let snowflakeBlue = Color(red: 0.10, green: 0.36, blue: 0.72)
-  static let rodeRed = Color(red: 0.84, green: 0.13, blue: 0.16)
+  let product: WaxProduct
 
   var body: some View {
-    Tin(bodyColor: Color(white: 0.97), lidColor: Color(white: 0.97)) { body, height in
-      ZStack(alignment: .topLeading) {
+    let look = WaxPrint.rodeTin(product.code)
+    Tin(bodyColor: Color(white: 0.97), lidColor: Color(white: 0.97)) { _, height in
+      tinLabel { p in
         // The grade colour is a deep band round the foot.
-        Rectangle().fill(gradeColor)
-          .frame(width: body.width, height: body.height * 0.27)
-          .offset(y: body.height * 0.73)
+        p.fill(p.rect(x: -1.7...1.7, y: 2.06...3.2), look.foot)
 
-        Image(systemName: "snowflake")
-          .font(.system(size: body.height * 0.44, weight: .bold))
-          .foregroundStyle(Self.snowflakeBlue)
-          .position(x: body.width * 0.50, y: body.height * 0.42)
+        let middle = CGPoint(x: 0, y: 1.10)
+        p.pictogram(LabelPictogram.snowflake(weight: 0.17), at: middle, size: 0.80, color: look.flake)
 
+        // The plate across the snowflake carries the code.
         if PrintDetail.showsFineDetail(height: height) {
-          // The red wordmark plate across the snowflake, without the word.
-          Capsule()
-            .fill(Self.rodeRed)
-            .overlay(Capsule().stroke(.white, lineWidth: body.height * 0.012))
-            .frame(width: body.width * 0.70, height: body.height * 0.13)
-            .position(x: body.width * 0.50, y: body.height * 0.42)
+          p.fill(p.rect(x: -0.86...0.86, y: 0.80...1.40, corner: 0.30), Color(white: 0.97))
+          p.fill(p.rect(x: -0.80...0.80, y: 0.86...1.34, corner: 0.24), look.plate)
         }
-
         if PrintDetail.showsText(height: height) {
-          Text(verbatim: code)
-            .font(.system(size: body.height * 0.085, weight: .bold).width(.condensed))
-            .foregroundStyle(gradeColor.isLight ? Color.black.opacity(0.75) : .white)
-            .position(x: body.width * 0.50, y: body.height * 0.85)
+          p.text(product.code, .condensed, cap: 0.30, at: middle, color: .white, maxWidth: 1.2)
+        }
+        if PrintDetail.showsNames(height: height), let name = WaxPrint.name(product) {
+          let isLarge = PrintDetail.showsSmallPrint(height: height)
+          p.text(name, .small, cap: 0.17, at: CGPoint(x: 0, y: isLarge ? 2.32 : 2.45), color: look.footInk, maxWidth: 1.6)
+          if isLarge { p.temperatures(product, y: 2.68, color: look.footInk) }
         }
       }
-      .frame(width: body.width, height: body.height, alignment: .topLeading)
-      .offset(x: body.minX, y: body.minY)
     }
   }
 }
 
 // MARK: - Previews
 
-#Preview("Swix tins") {
+#Preview("Tins") {
+  let ids = ["swix.V20", "swix.V45", "swix.VP45", "rode.P36", "rode.P50"]
   HStack(alignment: .bottom, spacing: 16) {
-    WaxCanGraphic(bodyColor: Color(hex: "#3D78E5")!, bandColor: Color(hex: "#A9C8F6")!, code: "V40")
-    WaxCanGraphic(bodyColor: Color(hex: "#5A8F3C")!, bandColor: Color(hex: "#B7D49B")!, code: "V20")
-    WaxCanVPGraphic(gradeColor: Color(hex: "#9B8FDD")!, code: "VP45")
-  }
-  .frame(height: 200)
-  .padding()
-}
-
-#Preview("Rode tins") {
-  HStack(alignment: .bottom, spacing: 16) {
-    RodeCanGraphic(gradeColor: Color(hex: "#7B4C9E")!, code: "P40")
-    RodeCanGraphic(gradeColor: Color(hex: "#C9342B")!, code: "P50")
-    RodeCanGraphic(gradeColor: Color(hex: "#7B4C9E")!).frame(width: 20, height: 30)
+    ForEach(ids.compactMap(WaxCatalog.product(withID:))) { WaxIcon(product: $0) }
   }
   .frame(height: 200)
   .padding()

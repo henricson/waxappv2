@@ -1,0 +1,533 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Which wax should I use in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Which wax should I use in ${applicationName}",
+              "Ask ${applicationName} which wax to use",
+              "What's the wax of the day in ${applicationName}",
+              "Which ${applicationName} wax ${time}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvilken smøring skal jeg bruke i ${applicationName}",
+              "Spør ${applicationName} hvilken smøring jeg skal bruke",
+              "Hva er dagens smøring i ${applicationName}",
+              "Hvilken ${applicationName} smøring ${time}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Vilken valla ska jag använda i ${applicationName}",
+              "Fråga ${applicationName} vilken valla jag ska använda",
+              "Vad är dagens valla i ${applicationName}",
+              "Vilken ${applicationName} valla ${time}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mitä voidetta käytän ${applicationName}",
+              "Kysy ${applicationName} mitä voidetta käytän",
+              "Mikä on päivän voide ${applicationName}",
+              "Mikä ${applicationName} voide ${time}"
+            ]
+          }
+        },
+        "is" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvaða áburð á ég að nota í ${applicationName}",
+              "Spyrðu ${applicationName} hvaða áburð á að nota",
+              "Hver er áburður dagsins í ${applicationName}",
+              "Hvaða ${applicationName} áburður ${time}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Welches Wachs soll ich nehmen in ${applicationName}",
+              "Frag ${applicationName} welches Wachs ich nehmen soll",
+              "Was ist das Wachs des Tages in ${applicationName}",
+              "Welches ${applicationName} Wachs ${time}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quel fart utiliser avec ${applicationName}",
+              "Demande à ${applicationName} quel fart utiliser",
+              "Quel est le fart du jour dans ${applicationName}",
+              "Quel fart ${applicationName} ${time}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quale sciolina uso con ${applicationName}",
+              "Chiedi a ${applicationName} quale sciolina usare",
+              "Qual è la sciolina del giorno in ${applicationName}",
+              "Quale sciolina ${applicationName} ${time}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Který vosk mám použít v ${applicationName}",
+              "Zeptej se ${applicationName} který vosk použít",
+              "Jaký je vosk dne v ${applicationName}",
+              "Který ${applicationName} vosk ${time}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jakiego smaru użyć w ${applicationName}",
+              "Zapytaj ${applicationName} jakiego smaru użyć",
+              "Jaki jest smar dnia w ${applicationName}",
+              "Jaki smar ${applicationName} ${time}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ktorý vosk mám použiť v ${applicationName}",
+              "Spýtaj sa ${applicationName} ktorý vosk použiť",
+              "Aký je vosk dňa v ${applicationName}",
+              "Ktorý ${applicationName} vosk ${time}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Какую мазь выбрать в ${applicationName}",
+              "Спроси ${applicationName} какую мазь выбрать",
+              "Какая смазка дня в ${applicationName}",
+              "Какая мазь ${applicationName} ${time}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}でどのワックスを使えばいい",
+              "${applicationName}に使うワックスを聞いて",
+              "${applicationName}の今日のワックスは",
+              "${applicationName}の${time}のワックス"
+            ]
+          }
+        }
+      }
+    },
+    "How do I prep my skis with ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "How do I prep my skis with ${applicationName}",
+              "Ask ${applicationName} how to prep my skis",
+              "How do I wax my skis with ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvordan smører jeg skiene med ${applicationName}",
+              "Spør ${applicationName} hvordan jeg smører skiene",
+              "Hvordan preparerer jeg skiene med ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hur vallar jag skidorna med ${applicationName}",
+              "Fråga ${applicationName} hur jag vallar skidorna",
+              "Hur preparerar jag skidorna med ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Miten voitelen sukset ${applicationName}",
+              "Kysy ${applicationName} miten voitelen sukset",
+              "Miten huollan sukset ${applicationName}"
+            ]
+          }
+        },
+        "is" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvernig ber ég á skíðin með ${applicationName}",
+              "Spyrðu ${applicationName} hvernig á að bera á skíðin",
+              "Hvernig undirbý ég skíðin með ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Wie wachse ich meine Ski mit ${applicationName}",
+              "Frag ${applicationName} wie ich meine Ski wachse",
+              "Wie präpariere ich meine Ski mit ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Comment farter mes skis avec ${applicationName}",
+              "Demande à ${applicationName} comment farter mes skis",
+              "Comment préparer mes skis avec ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Come preparo gli sci con ${applicationName}",
+              "Chiedi a ${applicationName} come preparare gli sci",
+              "Come sciolino gli sci con ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jak namazat lyže s ${applicationName}",
+              "Zeptej se ${applicationName} jak namazat lyže",
+              "Jak připravit lyže s ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jak posmarować narty z ${applicationName}",
+              "Zapytaj ${applicationName} jak posmarować narty",
+              "Jak przygotować narty z ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ako namazať lyže s ${applicationName}",
+              "Spýtaj sa ${applicationName} ako namazať lyže",
+              "Ako pripraviť lyže s ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Как подготовить лыжи с ${applicationName}",
+              "Спроси ${applicationName} как подготовить лыжи",
+              "Как смазать лыжи с ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}でスキーの準備方法を教えて",
+              "${applicationName}にスキーの準備方法を聞いて",
+              "${applicationName}でスキーのワックスのかけ方を教えて"
+            ]
+          }
+        }
+      }
+    },
+    "How do I apply ${wax} with ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "How do I apply ${wax} with ${applicationName}",
+              "Ask ${applicationName} how to apply ${wax}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvordan legger jeg på ${wax} med ${applicationName}",
+              "Spør ${applicationName} hvordan jeg legger på ${wax}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hur lägger jag ${wax} med ${applicationName}",
+              "Fråga ${applicationName} hur jag lägger ${wax}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Miten levitän ${wax} ${applicationName}",
+              "Kysy ${applicationName} miten levitän ${wax}"
+            ]
+          }
+        },
+        "is" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hvernig ber ég á ${wax} með ${applicationName}",
+              "Spyrðu ${applicationName} hvernig á að bera á ${wax}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Wie trage ich ${wax} auf mit ${applicationName}",
+              "Frag ${applicationName} wie ich ${wax} auftrage"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Comment appliquer ${wax} avec ${applicationName}",
+              "Demande à ${applicationName} comment appliquer ${wax}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Come applico ${wax} con ${applicationName}",
+              "Chiedi a ${applicationName} come applicare ${wax}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jak nanést ${wax} s ${applicationName}",
+              "Zeptej se ${applicationName} jak nanést ${wax}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Jak nałożyć ${wax} z ${applicationName}",
+              "Zapytaj ${applicationName} jak nałożyć ${wax}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ako naniesť ${wax} s ${applicationName}",
+              "Spýtaj sa ${applicationName} ako naniesť ${wax}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Как наносить ${wax} с ${applicationName}",
+              "Спроси ${applicationName} как наносить ${wax}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${wax}の塗り方を教えて",
+              "${applicationName}に${wax}の塗り方を聞いて"
+            ]
+          }
+        }
+      }
+    },
+    "Open the prep guide in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open the prep guide in ${applicationName}",
+              "Start prepping in ${applicationName}"
+            ]
+          }
+        },
+        "nb" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Åpne smøreguiden i ${applicationName}",
+              "Start smøringen i ${applicationName}"
+            ]
+          }
+        },
+        "sv" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Öppna vallaguiden i ${applicationName}",
+              "Börja valla i ${applicationName}"
+            ]
+          }
+        },
+        "fi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Avaa voiteluopas ${applicationName}",
+              "Aloita voitelu ${applicationName}"
+            ]
+          }
+        },
+        "is" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Opna leiðbeiningar í ${applicationName}",
+              "Byrja að bera á í ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Öffne die Wachs-Anleitung in ${applicationName}",
+              "Mit dem Wachsen beginnen in ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ouvrir le guide de fartage dans ${applicationName}",
+              "Commencer le fartage dans ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Apri la guida in ${applicationName}",
+              "Inizia a preparare con ${applicationName}"
+            ]
+          }
+        },
+        "cs" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Otevřít průvodce mazáním v ${applicationName}",
+              "Začít mazat v ${applicationName}"
+            ]
+          }
+        },
+        "pl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Otwórz przewodnik w ${applicationName}",
+              "Zacznij smarować w ${applicationName}"
+            ]
+          }
+        },
+        "sk" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Otvoriť sprievodcu mazaním v ${applicationName}",
+              "Začať mazať v ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Открыть инструкцию в ${applicationName}",
+              "Начать подготовку в ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}の準備ガイドを開いて",
+              "${applicationName}で準備を始める"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

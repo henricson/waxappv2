@@ -14,6 +14,9 @@ Zaškrtnite rady, ktoré vlastníte — Swix V, VP, univerzálny, KX a Nero klis
 PRECHÁDZAJTE TEPLOTOU STUPEŇ PO STUPNI
 Posúvajte graf pod lupou a sledujte, ako sa voľba mení stupeň po stupni, s jemným haptickým kliknutím na každý stupeň. Ťuknutím na ľubovoľný vosk zobrazíte jeho kompletný teplotný rozsah pre jednotlivé typy snehu aj návod na nanášanie.
 
+HODINU PO HODINE, KROK ZA KROKOM
+Uvidíte, ktorý vosk sa hodí v najbližších hodinách a kedy premazať. Potom postupujte podľa sprievodcu – očistiť, základ, vosk, vychladnúť – a odškrtávajte kroky. Väčšinou stačí stúpanie; sklz pridajte, keď treba.
+
 NA PLOCHE AJ NA ZAMKNUTEJ OBRAZOVKE
 Widgety všetkých veľkostí zobrazujú vosk dňa jedným pohľadom — odraz, sklz alebo oboje — pre miesto, kde práve ste, alebo pre trať vybranú podľa názvu.
 

@@ -52,7 +52,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .oldGrained: [TempRangeC(-25, -15)],
     ],
     notesKey: "Wax_RodeP10_Notes",
-    primaryColor: "#E6F0F7", secondaryColor: "#7FA8C9"
+    primaryColor: "#6A6468", secondaryColor: "#1B181A"
   ),
 
   WaxProduct(
@@ -62,7 +62,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-30, -10)],
       .oldGrained: [TempRangeC(-30, -12)],
     ],
-    primaryColor: "#2E7D4F", secondaryColor: "#8CC4A2"
+    primaryColor: "#03A262", secondaryColor: "#2B0CB8"
   ),
 
   WaxProduct(
@@ -72,7 +72,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-15, -7)],
       .oldGrained: [TempRangeC(-15, -7)],
     ],
-    primaryColor: "#3D9A5C", secondaryColor: "#9ED0AE"
+    primaryColor: "#0A7F4E", secondaryColor: "#3312B4"
   ),
 
   WaxProduct(
@@ -82,7 +82,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-8, -3)],
       .oldGrained: [TempRangeC(-8, -3)],
     ],
-    primaryColor: "#2C68BD", secondaryColor: "#8FB4E4"
+    primaryColor: "#36109E", secondaryColor: "#24084E"
   ),
 
   WaxProduct(
@@ -92,7 +92,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-10, -3)],
       .oldGrained: [TempRangeC(-10, -3)],
     ],
-    primaryColor: "#2458A8", secondaryColor: "#7FA8DC"
+    primaryColor: "#12AFF8", secondaryColor: "#12AFF8"
   ),
 
   WaxProduct(
@@ -102,7 +102,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-10, -3)],
       .oldGrained: [TempRangeC(-10, -3)],
     ],
-    primaryColor: "#1F4C96", secondaryColor: "#7098D0"
+    primaryColor: "#3A0C74", secondaryColor: "#1B181A"
   ),
 
   WaxProduct(
@@ -112,7 +112,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-7, -3)],
       .oldGrained: [TempRangeC(-7, -3)],
     ],
-    primaryColor: "#5B8FD4", secondaryColor: "#FFFFFF"
+    primaryColor: "#401FBB", secondaryColor: "#401FBB"
   ),
 
   WaxProduct(
@@ -122,7 +122,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(-4, -2)],
       .oldGrained: [TempRangeC(-4, -2)],
     ],
-    primaryColor: "#7B4C9E", secondaryColor: "#B795D0"
+    primaryColor: "#A90A96", secondaryColor: "#3E21AE"
   ),
 
   WaxProduct(
@@ -132,7 +132,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(-3, 0)],
       .transformedMoistFine: [TempRangeC(-3, 0)],
     ],
-    primaryColor: "#8A54B0", secondaryColor: "#C4A3DB"
+    primaryColor: "#FA1238", secondaryColor: "#FA1238"
   ),
 
   WaxProduct(
@@ -141,7 +141,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .moistNewFallen: [TempRangeC(0, 3)],
       .transformedMoistFine: [TempRangeC(0, 2)],
     ],
-    primaryColor: "#C9342B", secondaryColor: "#E58B84"
+    primaryColor: "#F7082F", secondaryColor: "#049569"
   ),
 
   WaxProduct(
@@ -151,7 +151,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(-1, 1)],
       .transformedMoistFine: [TempRangeC(-1, 1)],
     ],
-    primaryColor: "#B82E26", secondaryColor: "#DE8079"
+    primaryColor: "#FC102E", secondaryColor: "#FC102E"
   ),
 
   WaxProduct(
@@ -160,7 +160,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .moistNewFallen: [TempRangeC(1, 4)],
       .transformedMoistFine: [TempRangeC(1, 4)],
     ],
-    primaryColor: "#EFC32A", secondaryColor: "#F7DF8E"
+    primaryColor: "#F9AE2C", secondaryColor: "#F4343F"
   ),
 
   WaxProduct(
@@ -172,7 +172,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(-20, -2)],
     ],
     notesKey: "Wax_RodeP70_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#5A5A5A"
+    primaryColor: "#4A474A", secondaryColor: "#F1733B"
   ),
 
   // ===== Multigrade hard waxes =====
@@ -185,7 +185,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .oldGrained: [TempRangeC(-12, -5)],
     ],
     notesKey: "Wax_RodeMultigrade_Notes",
-    primaryColor: "#2458A8", secondaryColor: "#A9C6E8"
+    primaryColor: "#0B8A5B", secondaryColor: "#4023B6"
   ),
 
   WaxProduct(
@@ -196,7 +196,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .oldGrained: [TempRangeC(-10, -3)],
     ],
     notesKey: "Wax_RodeMultigrade_Notes",
-    primaryColor: "#3570C4", secondaryColor: "#B4CDEB"
+    primaryColor: "#5A0F80", secondaryColor: "#1DB2EA"
   ),
 
   WaxProduct(
@@ -207,7 +207,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .oldGrained: [TempRangeC(-5, -3)],
     ],
     notesKey: "Wax_RodeMultigrade_Notes",
-    primaryColor: "#8A54B0", secondaryColor: "#D2BCE4"
+    primaryColor: "#3C2DB6", secondaryColor: "#3C2DB6"
   ),
 
   // ===== K line — klister =====
@@ -220,7 +220,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .frozenCorn: [TempRangeC(-14, -6)]
     ],
     notesKey: "Wax_RodeK10_Notes",
-    primaryColor: "#2F6FC9", secondaryColor: "#8FB4E4"
+    primaryColor: "#0C7CDE", secondaryColor: "#1C2C96"
   ),
 
   WaxProduct(
@@ -229,7 +229,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .frozenCorn: [TempRangeC(-7, -3)],
       .transformedMoistFine: [TempRangeC(-7, -3)],
     ],
-    primaryColor: "#4B3FA8", secondaryColor: "#9C93D8"
+    primaryColor: "#3429B4", secondaryColor: "#5C93EA"
   ),
 
   WaxProduct(
@@ -240,7 +240,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(-3, 1)],
     ],
     notesKey: "Wax_RodeK30_Notes",
-    primaryColor: "#B0328C", secondaryColor: "#D98CC2"
+    primaryColor: "#AF0A6F", secondaryColor: "#3F55CE"
   ),
 
   WaxProduct(
@@ -249,7 +249,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .frozenCorn: [TempRangeC(-5, -1)],
       .transformedMoistFine: [TempRangeC(-5, -1)],
     ],
-    primaryColor: "#D9467E", secondaryColor: "#EFA2BF"
+    primaryColor: "#F80A6E", secondaryColor: "#3450C6"
   ),
 
   WaxProduct(
@@ -260,7 +260,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .frozenCorn: [TempRangeC(-2, 0)],
     ],
     notesKey: "Wax_RodeK40_Notes",
-    primaryColor: "#C9342B", secondaryColor: "#E58B84"
+    primaryColor: "#EE0C28", secondaryColor: "#2F6FD6"
   ),
 
   WaxProduct(
@@ -269,7 +269,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .transformedMoistFine: [TempRangeC(0, 3)],
       .wetCorn: [TempRangeC(0, 3)],
     ],
-    primaryColor: "#B82E26", secondaryColor: "#DE8079"
+    primaryColor: "#B00A34", secondaryColor: "#345ACB"
   ),
 
   WaxProduct(
@@ -279,7 +279,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .veryWetCorn: [TempRangeC(1, 5)],
     ],
     notesKey: "Wax_RodeK50_Notes",
-    primaryColor: "#3F8C84", secondaryColor: "#93C6BF"
+    primaryColor: "#4B8A97", secondaryColor: "#2F72C4"
   ),
 
   WaxProduct(
@@ -288,7 +288,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(0, 4)],
       .veryWetCorn: [TempRangeC(0, 4)],
     ],
-    primaryColor: "#6FB3DE", secondaryColor: "#B9DCF1"
+    primaryColor: "#63BBE2", secondaryColor: "#2C7FCC"
   ),
 
   WaxProduct(
@@ -297,7 +297,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(0, 2)],
       .veryWetCorn: [TempRangeC(0, 2)],
     ],
-    primaryColor: "#EFC32A", secondaryColor: "#F7DF8E"
+    primaryColor: "#F1DA08", secondaryColor: "#2A2E9C"
   ),
 
   WaxProduct(
@@ -308,7 +308,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(0, 0)],
     ],
     notesKey: "Wax_RodeK70_Notes",
-    primaryColor: "#E5862B", secondaryColor: "#F3C08A"
+    primaryColor: "#F88C26", secondaryColor: "#2A44BC"
   ),
 
   WaxProduct(
@@ -320,7 +320,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .veryWetCorn: [TempRangeC(0, 6)],
     ],
     notesKey: "Wax_RodeK76_Notes",
-    primaryColor: "#7DB7E3", secondaryColor: "#D23A2B"
+    primaryColor: "#6FC0EC", secondaryColor: "#FFFFFF"
   ),
 
   WaxProduct(
@@ -330,7 +330,7 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(-2, 5)],
       .veryWetCorn: [TempRangeC(0, 5)],
     ],
-    primaryColor: "#C28D5C", secondaryColor: "#E3C29E"
+    primaryColor: "#CB8D68", secondaryColor: "#2F6FD6"
   ),
 
   WaxProduct(
@@ -342,6 +342,6 @@ nonisolated let rodeGripWaxes: [WaxProduct] = [
       .veryWetCorn: [TempRangeC(-12, 15)],
     ],
     notesKey: "Wax_RodeK90_Notes",
-    primaryColor: "#4A3A2A", secondaryColor: "#8A7158"
+    primaryColor: "#4B474F", secondaryColor: "#F5CE2C"
   ),
 ]

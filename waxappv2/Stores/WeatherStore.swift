@@ -13,7 +13,11 @@ final class WeatherStore {
   // MARK: - State
 
   private(set) var currentTemperature: Double = -7.0
+  /// The hours up to now: what made the snow what it is.
   private(set) var weatherDataPoints: [WeatherDataPointModel] = []
+
+  /// The hours from now on, already read as skiing conditions.
+  private(set) var outlook = WaxOutlook(hours: [])
 
   /// Set when the most recent fetch failed. Cleared on a successful fetch.
   private(set) var fetchError: Error?
@@ -105,17 +109,20 @@ final class WeatherStore {
     let tenDaysAgo =
       Calendar.current.date(byAdding: .day, value: -10, to: now)
       ?? now.addingTimeInterval(-10 * 24 * 3600)
-    let interval = DateInterval(start: tenDaysAgo, end: now)
+    let interval = DateInterval(
+      start: tenDaysAgo, end: now.addingTimeInterval(Double(WaxOutlook.fetchHours) * 3600))
 
     do {
       let dataPoints = try await provider.data(
         for: clLocation, in: interval, granularity: .hourly)
 
-      guard !dataPoints.isEmpty else {
+      let history = dataPoints.filter { $0.start <= now }
+      guard !history.isEmpty else {
         throw WeatherStoreError.noData
       }
 
-      weatherDataPoints = dataPoints.sorted { $0.start < $1.start }
+      weatherDataPoints = history.sorted { $0.start < $1.start }
+      outlook = WaxOutlook(points: dataPoints, now: now)
       if let latest = latestPoint {
         currentTemperature = latest.averageTemperature
       }
@@ -136,6 +143,7 @@ final class WeatherStore {
   /// never presented as if they belonged to the new place.
   func reset() {
     weatherDataPoints = []
+    outlook = WaxOutlook(hours: [])
     hasLoadedWeather = false
     fetchError = nil
   }

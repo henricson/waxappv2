@@ -24,6 +24,10 @@ final class RecommendationStore {
   /// Snow type used for recommendations. Set by weather fetch or user picker.
   var effectiveSnowType: SnowType = .fineGrained
 
+  /// The coming hour being looked at, when one was tapped. Any later change
+  /// of temperature or snow by hand leaves it behind.
+  private(set) var previewedHour: OutlookHour?
+
   /// True while the temperature and snow come from the last session's
   /// weather rather than a fetch made now. Cleared by `syncFromWeather()`.
   private(set) var isUsingCachedConditions = false
@@ -63,7 +67,8 @@ final class RecommendationStore {
   /// signals are kept even when the user overrides temperature or snow type,
   /// since they still describe the snowpack they are standing on.
   var conditions: WaxConditions {
-    WaxConditions(
+    if let hour = activePreview { return hour.conditions }
+    return WaxConditions(
       temperatureC: effectiveTemperature,
       snowType: effectiveSnowType,
       relativeHumidity: weatherStore.currentHumidity,
@@ -72,6 +77,41 @@ final class RecommendationStore {
       isSnowing: weatherStore.isSnowingNow,
       temperatureTrendC: weatherStore.temperatureTrendC
     )
+  }
+
+  // MARK: - Coming hours
+
+  /// The tapped hour, while the screen still shows its conditions.
+  var activePreview: OutlookHour? {
+    guard let hour = previewedHour, hour.conditions.temperatureC == effectiveTemperature,
+      hour.conditions.snowType == effectiveSnowType
+    else { return nil }
+    return hour
+  }
+
+  /// Shows what to use at a coming hour.
+  func preview(_ hour: OutlookHour) {
+    effectiveTemperature = hour.conditions.temperatureC
+    effectiveSnowType = hour.conditions.snowType
+    previewedHour = hour
+  }
+
+  /// Back from a previewed hour to the weather as it is.
+  func returnToNow() { syncFromWeather() }
+
+  /// The day ahead, starting now.
+  var outlook: WaxOutlook { weatherStore.outlook.first(WaxOutlook.dayHours) }
+
+  /// Which wax of the active domain to use when.
+  var stretches: [WaxStretch] { outlook.stretches(products: candidates) }
+
+  /// The prep for the conditions on screen, glide and grip together.
+  var prepPlan: PrepPlan {
+    PrepPlan(
+      conditions: conditions,
+      glideProducts: waxSelectionStore.visibleProducts(in: .glide),
+      gripProducts: waxSelectionStore.visibleProducts(in: .grip),
+      outlook: activePreview.map { outlook.from($0.date) } ?? (isSameAsWeatherKit ? outlook : nil))
   }
 
   // MARK: - Recommendations
@@ -163,6 +203,7 @@ final class RecommendationStore {
 
   /// Syncs effective values from the latest weather data.
   func syncFromWeather() {
+    previewedHour = nil
     isUsingCachedConditions = false
     effectiveTemperature = Int(weatherStore.currentTemperature.rounded())
     effectiveSnowType = weatherStore.currentSnowType

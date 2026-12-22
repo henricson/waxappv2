@@ -8,6 +8,7 @@
 //  the library and widgets.
 //
 
+import AppIntents
 import SwiftUI
 
 struct WaxDetailView: View {
@@ -62,6 +63,11 @@ struct WaxDetailView: View {
     }
     .presentationDetents([.medium, .large])
     .presentationSizing(.form)
+    // Lets "how do I apply this?" mean the wax on screen.
+    .userActivity("com.squarewave.waxappv2.viewWax") { activity in
+      activity.title = "\(product.brand.displayName) \(product.code)"
+      activity.appEntityIdentifier = EntityIdentifier(for: WaxEntity.self, identifier: product.id)
+    }
   }
 
   // MARK: Header

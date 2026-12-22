@@ -109,37 +109,37 @@ nonisolated let swixGlideWaxes: [WaxProduct] = [
     brand: .swix, code: "PSP", nameKey: "Wax_PSP_Name", seriesCode: "PS", kind: .glideHot,
     band: TempRangeC(-32, -14),
     notesKey: "Wax_PSP_Notes",
-    primaryColor: "#E8EEF2", secondaryColor: "#9FB6C4",
+    primaryColor: "#169A55", secondaryColor: "#FFFFFF",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "PS5", nameKey: "Wax_PS5_Name", seriesCode: "PS", kind: .glideHot,
     band: TempRangeC(-18, -10),
-    primaryColor: "#3FC1D3", secondaryColor: "#8FDCE7",
+    primaryColor: "#0298A6", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "PS6", nameKey: "Wax_PS6_Name", seriesCode: "PS", kind: .glideHot,
     band: TempRangeC(-12, -6),
-    primaryColor: "#2C68BD", secondaryColor: "#6E9CDC",
+    primaryColor: "#0277CE", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "PS7", nameKey: "Wax_PS7_Name", seriesCode: "PS", kind: .glideHot,
     band: TempRangeC(-8, -2),
-    primaryColor: "#614AA7", secondaryColor: "#9B87CC",
+    primaryColor: "#CC63CF", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "PS8", nameKey: "Wax_PS8_Name", seriesCode: "PS", kind: .glideHot,
     band: TempRangeC(-4, 4),
-    primaryColor: "#D23A2B", secondaryColor: "#E58275",
+    primaryColor: "#D3172E", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "PS10", nameKey: "Wax_PS10_Name", seriesCode: "PS", kind: .glideHot,
     band: TempRangeC(0, 10),
-    primaryColor: "#EFC32A", secondaryColor: "#F6DC7E",
+    primaryColor: "#FBE104", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
 
@@ -148,31 +148,31 @@ nonisolated let swixGlideWaxes: [WaxProduct] = [
   WaxProduct(
     brand: .swix, code: "HS5", nameKey: "Wax_HS5_Name", seriesCode: "HS", kind: .glideHot,
     band: TempRangeC(-18, -10),
-    primaryColor: "#3FC1D3", secondaryColor: "#8FDCE7",
+    primaryColor: "#0298A6", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "HS6", nameKey: "Wax_HS6_Name", seriesCode: "HS", kind: .glideHot,
     band: TempRangeC(-12, -6),
-    primaryColor: "#2C68BD", secondaryColor: "#6E9CDC",
+    primaryColor: "#0277CE", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "HS7", nameKey: "Wax_HS7_Name", seriesCode: "HS", kind: .glideHot,
     band: TempRangeC(-8, -2),
-    primaryColor: "#614AA7", secondaryColor: "#9B87CC",
+    primaryColor: "#CC63CF", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "HS8", nameKey: "Wax_HS8_Name", seriesCode: "HS", kind: .glideHot,
     band: TempRangeC(-4, 4),
-    primaryColor: "#D23A2B", secondaryColor: "#E58275",
+    primaryColor: "#D3172E", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
   WaxProduct(
     brand: .swix, code: "HS10", nameKey: "Wax_HS10_Name", seriesCode: "HS", kind: .glideHot,
     band: TempRangeC(0, 10),
-    primaryColor: "#EFC32A", secondaryColor: "#F6DC7E",
+    primaryColor: "#FBE104", secondaryColor: "#8A8C90",
     snowAffinity: hydrocarbonAffinity
   ),
 
@@ -182,28 +182,28 @@ nonisolated let swixGlideWaxes: [WaxProduct] = [
     brand: .swix, code: "HS6L", nameKey: "Wax_HS6L_Name", seriesCode: "HSL", kind: .glideLiquid,
     band: TempRangeC(-12, -4),
     notesKey: "Wax_Liquid_Notes",
-    primaryColor: "#2C68BD", secondaryColor: "#6E9CDC",
+    primaryColor: "#0593D2", secondaryColor: "#F6F5ED",
     snowAffinity: liquidAffinity
   ),
   WaxProduct(
     brand: .swix, code: "HS7L", nameKey: "Wax_HS7L_Name", seriesCode: "HSL", kind: .glideLiquid,
     band: TempRangeC(-8, -2),
     notesKey: "Wax_Liquid_Notes",
-    primaryColor: "#614AA7", secondaryColor: "#9B87CC",
+    primaryColor: "#B36C98", secondaryColor: "#F6F5ED",
     snowAffinity: liquidAffinity
   ),
   WaxProduct(
     brand: .swix, code: "HS8L", nameKey: "Wax_HS8L_Name", seriesCode: "HSL", kind: .glideLiquid,
     band: TempRangeC(-4, 4),
     notesKey: "Wax_Liquid_Notes",
-    primaryColor: "#D23A2B", secondaryColor: "#E58275",
+    primaryColor: "#F40B13", secondaryColor: "#F6F5ED",
     snowAffinity: liquidAffinity
   ),
   WaxProduct(
     brand: .swix, code: "HS10L", nameKey: "Wax_HS10L_Name", seriesCode: "HSL", kind: .glideLiquid,
     band: TempRangeC(2, 10),
     notesKey: "Wax_Liquid_Notes",
-    primaryColor: "#EFC32A", secondaryColor: "#F6DC7E",
+    primaryColor: "#F5CC05", secondaryColor: "#F6F5ED",
     snowAffinity: liquidAffinity
   ),
 
@@ -213,35 +213,35 @@ nonisolated let swixGlideWaxes: [WaxProduct] = [
     brand: .swix, code: "TS5", nameKey: "Wax_TS5_Name", seriesCode: "TS", kind: .glideHot,
     band: TempRangeC(-18, -10),
     notesKey: "Wax_TSBlack_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#3FC1D3",
+    primaryColor: "#0298A6", secondaryColor: "#6C7074",
     snowAffinity: graphiteAffinity
   ),
   WaxProduct(
     brand: .swix, code: "TS6", nameKey: "Wax_TS6_Name", seriesCode: "TS", kind: .glideHot,
     band: TempRangeC(-12, -6),
     notesKey: "Wax_TSBlack_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#2C68BD",
+    primaryColor: "#0277CE", secondaryColor: "#6C7074",
     snowAffinity: graphiteAffinity
   ),
   WaxProduct(
     brand: .swix, code: "TS7", nameKey: "Wax_TS7_Name", seriesCode: "TS", kind: .glideHot,
     band: TempRangeC(-8, -2),
     notesKey: "Wax_TSBlack_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#614AA7",
+    primaryColor: "#CC63CF", secondaryColor: "#6C7074",
     snowAffinity: graphiteAffinity
   ),
   WaxProduct(
     brand: .swix, code: "TS8", nameKey: "Wax_TS8_Name", seriesCode: "TS", kind: .glideHot,
     band: TempRangeC(-4, 4),
     notesKey: "Wax_TSBlack_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#D23A2B",
+    primaryColor: "#D3172E", secondaryColor: "#6C7074",
     snowAffinity: graphiteAffinity
   ),
   WaxProduct(
     brand: .swix, code: "TS10", nameKey: "Wax_TS10_Name", seriesCode: "TS", kind: .glideHot,
     band: TempRangeC(0, 10),
     notesKey: "Wax_TSBlack_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#EFC32A",
+    primaryColor: "#FBE104", secondaryColor: "#6C7074",
     snowAffinity: graphiteAffinity
   ),
 
@@ -251,31 +251,31 @@ nonisolated let swixGlideWaxes: [WaxProduct] = [
     brand: .swix, code: "TSP5", nameKey: "Wax_TSP5_Name", seriesCode: "TSP", kind: .glidePowder,
     band: TempRangeC(-15, -8),
     notesKey: "Wax_Powder_Notes",
-    primaryColor: "#3FC1D3", secondaryColor: "#B9ECF3"
+    primaryColor: "#0298A6", secondaryColor: "#8A8C90"
   ),
   WaxProduct(
     brand: .swix, code: "TSP6", nameKey: "Wax_TSP6_Name", seriesCode: "TSP", kind: .glidePowder,
     band: TempRangeC(-10, -5),
     notesKey: "Wax_Powder_Notes",
-    primaryColor: "#2C68BD", secondaryColor: "#A8C4EB"
+    primaryColor: "#0277CE", secondaryColor: "#8A8C90"
   ),
   WaxProduct(
     brand: .swix, code: "TSP7", nameKey: "Wax_TSP7_Name", seriesCode: "TSP", kind: .glidePowder,
     band: TempRangeC(-7, -2),
     notesKey: "Wax_Powder_Notes",
-    primaryColor: "#614AA7", secondaryColor: "#C2B5E3"
+    primaryColor: "#CC63CF", secondaryColor: "#8A8C90"
   ),
   WaxProduct(
     brand: .swix, code: "TSP8", nameKey: "Wax_TSP8_Name", seriesCode: "TSP", kind: .glidePowder,
     band: TempRangeC(-4, 4),
     notesKey: "Wax_Powder_Notes",
-    primaryColor: "#D23A2B", secondaryColor: "#F0B4AC"
+    primaryColor: "#D3172E", secondaryColor: "#8A8C90"
   ),
   WaxProduct(
     brand: .swix, code: "TSP10", nameKey: "Wax_TSP10_Name", seriesCode: "TSP", kind: .glidePowder,
     band: TempRangeC(0, 10),
     notesKey: "Wax_Powder_Notes",
-    primaryColor: "#EFC32A", secondaryColor: "#F9E9B0"
+    primaryColor: "#FBE104", secondaryColor: "#8A8C90"
   ),
 
   // ===== Base prep =====
@@ -284,19 +284,19 @@ nonisolated let swixGlideWaxes: [WaxProduct] = [
     brand: .swix, code: "BP77", nameKey: "Wax_BP77_Name", seriesCode: "BP", kind: .glideBase,
     band: TempRangeC(-30, -8),
     notesKey: "Wax_BasePrep_Notes",
-    primaryColor: "#6A3F9E", secondaryColor: "#9B7CC7"
+    primaryColor: "#A257A8", secondaryColor: "#E1242F"
   ),
   WaxProduct(
     brand: .swix, code: "BP88", nameKey: "Wax_BP88_Name", seriesCode: "BP", kind: .glideBase,
     band: TempRangeC(-12, 0),
     notesKey: "Wax_BasePrep_Notes",
-    primaryColor: "#D23A2B", secondaryColor: "#E58275"
+    primaryColor: "#D81A10", secondaryColor: "#1A1414"
   ),
   WaxProduct(
     brand: .swix, code: "BP99", nameKey: "Wax_BP99_Name", seriesCode: "BP", kind: .glideBase,
     band: TempRangeC(-4, 10),
     notesKey: "Wax_BasePrep_Notes",
-    primaryColor: "#F2C82F", secondaryColor: "#F7DF8E"
+    primaryColor: "#FDDF07", secondaryColor: "#E1242F"
   ),
 ]
 

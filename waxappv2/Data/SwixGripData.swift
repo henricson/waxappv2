@@ -61,7 +61,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .oldGrained: [TempRangeC(-25, -15)],
     ],
     notesKey: "Wax_V05_Notes",
-    primaryColor: "#FFFFFF", secondaryColor: "#C7D2DA"
+    primaryColor: "#9DA8B0", secondaryColor: "#21201F"
   ),
 
   WaxProduct(
@@ -71,7 +71,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-18, -10)],
       .oldGrained: [TempRangeC(-18, -10)],
     ],
-    primaryColor: "#70A14D", secondaryColor: "#C8DCBA"
+    primaryColor: "#66B321", secondaryColor: "#D3E4B4"
   ),
 
   WaxProduct(
@@ -81,7 +81,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-15, -5)],
       .oldGrained: [TempRangeC(-15, -5)],
     ],
-    primaryColor: "#3D78E5", secondaryColor: "#AECCF4"
+    primaryColor: "#0390F6", secondaryColor: "#0261C4"
   ),
 
   WaxProduct(
@@ -91,7 +91,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-10, -3)],
       .oldGrained: [TempRangeC(-10, -3)],
     ],
-    primaryColor: "#3D78E5", secondaryColor: "#A9C8F6"
+    primaryColor: "#2438E0", secondaryColor: "#8A24D8"
   ),
 
   WaxProduct(
@@ -101,7 +101,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(-6, -2)],
       .oldGrained: [TempRangeC(-6, -2)],
     ],
-    primaryColor: "#A9276B", secondaryColor: "#D8A6C4"
+    primaryColor: "#D92A96", secondaryColor: "#4590F0"
   ),
 
   // Swix publishes V50 as "0 °C" only — a genuine single-point range.
@@ -113,7 +113,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(-3, -1)],
     ],
     notesKey: "Wax_V50_Notes",
-    primaryColor: "#704D7B", secondaryColor: "#C3B2C9"
+    primaryColor: "#7A2F91", secondaryColor: "#BFB4C2"
   ),
 
   WaxProduct(
@@ -123,7 +123,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(-2, 0)],
       .oldGrained: [TempRangeC(-2, 0)],
     ],
-    primaryColor: "#B53149", secondaryColor: "#E7A8B2"
+    primaryColor: "#E62420", secondaryColor: "#C13A9C"
   ),
 
   WaxProduct(
@@ -134,7 +134,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .transformedMoistFine: [TempRangeC(-1, 1)],
     ],
     notesKey: "Wax_V60_Notes",
-    primaryColor: "#B5332B", secondaryColor: "#C9CBD0"
+    primaryColor: "#F0401B", secondaryColor: "#BDBAB8"
   ),
 
   // ===== VP line — Pro hardwax =====
@@ -147,7 +147,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .oldGrained: [TempRangeC(-20, -12)],
     ],
     notesKey: "Wax_VP30_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#9CC9DF"
+    primaryColor: "#35A7EE", secondaryColor: "#1A1A1A"
   ),
 
   WaxProduct(
@@ -157,7 +157,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-10, -4)],
       .oldGrained: [TempRangeC(-14, -5)],
     ],
-    primaryColor: "#1A1A1A", secondaryColor: "#7FA0E8"
+    primaryColor: "#2B86E3", secondaryColor: "#1A1A1A"
   ),
 
   WaxProduct(
@@ -167,7 +167,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-5, -1)],
       .oldGrained: [TempRangeC(-8, -3)],
     ],
-    primaryColor: "#1A1A1A", secondaryColor: "#9B8FDD"
+    primaryColor: "#7D68E8", secondaryColor: "#1A1A1A"
   ),
 
   WaxProduct(
@@ -177,7 +177,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .fineGrained: [TempRangeC(-3, 0)],
       .oldGrained: [TempRangeC(-6, -1)],
     ],
-    primaryColor: "#1A1A1A", secondaryColor: "#C09AC9"
+    primaryColor: "#B07CEB", secondaryColor: "#1A1A1A"
   ),
 
   WaxProduct(
@@ -187,7 +187,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(0, 1)],
       .oldGrained: [TempRangeC(-5, 0)],
     ],
-    primaryColor: "#1A1A1A", secondaryColor: "#A48BC4"
+    primaryColor: "#9A4FD0", secondaryColor: "#1A1A1A"
   ),
 
   WaxProduct(
@@ -197,7 +197,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .moistFineGrained: [TempRangeC(-1, 2)],
       .oldGrained: [TempRangeC(-4, -1)],
     ],
-    primaryColor: "#1A1A1A", secondaryColor: "#9C5BA8"
+    primaryColor: "#CB3BA6", secondaryColor: "#1A1A1A"
   ),
 
   WaxProduct(
@@ -208,7 +208,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .transformedMoistFine: [TempRangeC(0, 0)],
     ],
     notesKey: "Wax_VP65_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#A33029"
+    primaryColor: "#EE2A2C", secondaryColor: "#1A1A1A"
   ),
 
   WaxProduct(
@@ -218,7 +218,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .transformedMoistFine: [TempRangeC(-1, 2)],
     ],
     notesKey: "Wax_VP70_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#F0D98A"
+    primaryColor: "#F7B731", secondaryColor: "#1A1A1A"
   ),
 
   // ===== Universal klister (K) =====
@@ -230,7 +230,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(-5, 3)],
     ],
     notesKey: "Wax_K21S_Notes",
-    primaryColor: "#BDBDBD", secondaryColor: "#8FA6CF"
+    primaryColor: "#A9AFB5", secondaryColor: "#E42C22"
   ),
 
   WaxProduct(
@@ -241,7 +241,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .veryWetCorn: [TempRangeC(0, 10)],
     ],
     notesKey: "Wax_K22_Notes",
-    primaryColor: "#CCCECB", secondaryColor: "#D98C80"
+    primaryColor: "#C3C8CC", secondaryColor: "#E42C22"
   ),
 
   // ===== KX klister =====
@@ -257,7 +257,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .veryWetCorn: [TempRangeC(-12, 15)],
     ],
     notesKey: "Wax_KX20_Notes",
-    primaryColor: "#6AAC45", secondaryColor: "#A7CE8F"
+    primaryColor: "#4FA832", secondaryColor: "#8BD46E"
   ),
 
   WaxProduct(
@@ -266,7 +266,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .frozenCorn: [TempRangeC(-12, 0)]
     ],
     notesKey: "Wax_KX30_Notes",
-    primaryColor: "#509CD6", secondaryColor: "#9CCAEC"
+    primaryColor: "#078AFE", secondaryColor: "#2226C1"
   ),
 
   WaxProduct(
@@ -276,7 +276,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .frozenCorn: [TempRangeC(-8, -1)],
     ],
     notesKey: "Wax_KX35N_Notes",
-    primaryColor: "#2C68BD", secondaryColor: "#8F7CC4"
+    primaryColor: "#2C5AF6", secondaryColor: "#B02BE2"
   ),
 
   WaxProduct(
@@ -286,7 +286,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(-4, 2)],
     ],
     notesKey: "Wax_KX40S_Notes",
-    primaryColor: "#95989E", secondaryColor: "#9B76A6"
+    primaryColor: "#ACB0B5", secondaryColor: "#6B2A7E"
   ),
 
   WaxProduct(
@@ -296,7 +296,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(-2, 4)],
     ],
     notesKey: "Wax_KX45N_Notes",
-    primaryColor: "#773C89", secondaryColor: "#8FBDE4"
+    primaryColor: "#BC6DEA", secondaryColor: "#0EB3D6"
   ),
 
   WaxProduct(
@@ -306,7 +306,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(-6, 4)],
     ],
     notesKey: "Wax_KX55_Notes",
-    primaryColor: "#C63B66", secondaryColor: "#E2BE86"
+    primaryColor: "#FD0778", secondaryColor: "#FF7A1F"
   ),
 
   WaxProduct(
@@ -316,7 +316,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .veryWetCorn: [TempRangeC(1, 5)],
     ],
     notesKey: "Wax_KX65_Notes",
-    primaryColor: "#D23A2B", secondaryColor: "#E5968B"
+    primaryColor: "#E42F20", secondaryColor: "#F58A80"
   ),
 
   WaxProduct(
@@ -325,7 +325,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .veryWetCorn: [TempRangeC(2, 15)]
     ],
     notesKey: "Wax_KX75_Notes",
-    primaryColor: "#D5452F", secondaryColor: "#EDCE86"
+    primaryColor: "#E02C1A", secondaryColor: "#F3BE12"
   ),
 
   // ===== KN — Nero, fluor-free pro klister =====
@@ -338,7 +338,7 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .wetCorn: [TempRangeC(-7, 1)],
     ],
     notesKey: "Wax_KN33_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#D5A3D6"
+    primaryColor: "#C56BDB", secondaryColor: "#4FC4EC"
   ),
 
   WaxProduct(
@@ -349,6 +349,6 @@ nonisolated let swixGripWaxes: [WaxProduct] = [
       .veryWetCorn: [TempRangeC(0, 4)],
     ],
     notesKey: "Wax_KN44_Notes",
-    primaryColor: "#1A1A1A", secondaryColor: "#C27C76"
+    primaryColor: "#E3262B", secondaryColor: "#2F6CEB"
   ),
 ]

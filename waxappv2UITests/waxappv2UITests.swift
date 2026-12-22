@@ -8,7 +8,8 @@ class GetGripUITestCase: XCTestCase {
   override func setUpWithError() throws {
     continueAfterFailure = false
     app = XCUIApplication()
-    app.launchArguments += ["-hasSeenOnboarding", "YES"]
+    // The tests look for English text, whatever language the device is in.
+    app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
   }
 
   /// Wait for an element to exist with a timeout.
@@ -23,39 +24,25 @@ final class OnboardingUITests: GetGripUITestCase {
 
   override func setUpWithError() throws {
     try super.setUpWithError()
-    // Remove the skip-onboarding flag for onboarding tests
-    app.launchArguments.removeAll { $0 == "-hasSeenOnboarding" || $0 == "YES" }
-    app.launchArguments += ["-hasSeenOnboarding", "NO"]
+    app.launchArguments += ["-GGDemoMode", "YES", "-GGDemoShowOnboarding", "YES"]
   }
 
   @MainActor
   func testOnboardingFlowShowsAllPages() throws {
     app.launch()
 
-    // Page 1: Welcome
-    XCTAssertTrue(waitForElement(app.staticTexts["Welcome to GetGrip"]),
-                  "First onboarding page should show welcome title")
+    let next = app.buttons["onboardingPrimaryButton"]
+    for title in ["Welcome to GetGrip", "How it works", "Pick your wax"] {
+      XCTAssertTrue(waitForElement(app.staticTexts[title]), "Onboarding should show '\(title)'")
+      XCTAssertTrue(next.waitForExistence(timeout: 5))
+      next.tap()
+    }
 
-    // Tap Next
-    let nextButton = app.buttons["onboardingPrimaryButton"]
-    XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
-    nextButton.tap()
-
-    // Page 2: Always the best grip
-    XCTAssertTrue(waitForElement(app.staticTexts["Always the best grip"]),
-                  "Second onboarding page should show analytics title")
-
-    // Tap Next again
-    let nextButton2 = app.buttons["onboardingPrimaryButton"]
-    XCTAssertTrue(nextButton2.waitForExistence(timeout: 5))
-    nextButton2.tap()
-
-    // Page 3: Trial / Access page
-    // Either "Get started for free" (no access) or "You're All Set" (has access)
-    let trialPage = app.staticTexts["Get started for free"]
-    let accessPage = app.staticTexts["You're All Set"]
-    let foundTrialOrAccess = trialPage.waitForExistence(timeout: 5) || accessPage.exists
-    XCTAssertTrue(foundTrialOrAccess, "Third page should show trial or access page")
+    // The last page depends on whether this device already has access.
+    let trial = app.staticTexts["Get started for free"]
+    XCTAssertTrue(
+      trial.waitForExistence(timeout: 5) || app.staticTexts["You're all set"].exists,
+      "Onboarding should end on the access page")
   }
 }
 
@@ -161,6 +148,11 @@ final class MainViewUITests: GetGripUITestCase {
 
 final class PurchaseFlowUITests: GetGripUITestCase {
 
+  override func setUpWithError() throws {
+    try super.setUpWithError()
+    app.launchArguments += ["-GGDemoMode", "NO"]
+  }
+
   @MainActor
   func testPaywallShowsWhenNoAccess() throws {
     app.launch()
@@ -193,13 +185,42 @@ final class PurchaseFlowUITests: GetGripUITestCase {
     let paywallTitle = app.staticTexts["Unlock GetGrip"]
     guard paywallTitle.waitForExistence(timeout: 10) else { return }
 
-    // Check feature list items
-    XCTAssertTrue(app.staticTexts["Unlimited wax & klister recommendations"].exists,
-                  "Feature list should show wax recommendations")
-    XCTAssertTrue(app.staticTexts["Snow + temperature guidance"].exists,
-                  "Feature list should show temperature guidance")
-    XCTAssertTrue(app.staticTexts["Forecast planning tools"].exists,
-                  "Feature list should show forecast tools")
+    for benefit in [
+      "The right wax, automatically", "Advanced snow algorithm", "Grip, klister and glide", "Widgets and any trail",
+    ] {
+      let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", benefit)).firstMatch
+      XCTAssertTrue(row.waitForExistence(timeout: 5), "Paywall should list '\(benefit)'")
+    }
+  }
+
+  /// Everything needed to decide and buy is on screen without scrolling,
+  /// whichever way the device is held.
+  @MainActor
+  func testPaywallNeedsNoScrolling() throws {
+    defer { XCUIDevice.shared.orientation = .portrait }
+    app.launch()
+    let skip = app.buttons["onboardingSkipButton"]
+    if skip.waitForExistence(timeout: 4) { skip.tap() }
+    XCTAssertTrue(app.staticTexts["Unlock GetGrip"].waitForExistence(timeout: 10))
+
+    let isPad = UIDevice.current.userInterfaceIdiom == .pad
+    let orientations: [UIDeviceOrientation] = isPad ? [.portrait, .landscapeLeft] : [.portrait]
+    for orientation in orientations {
+      XCUIDevice.shared.orientation = orientation
+      sleep(2)
+      let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      shot.name = "paywall-\(orientation.rawValue)"
+      shot.lifetime = .keepAlways
+      add(shot)
+
+      let bar = app.buttons["subscribeButton"]
+      XCTAssertTrue(bar.waitForExistence(timeout: 10))
+      XCTAssertTrue(bar.isHittable, "The buy button should be on screen")
+      XCTAssertTrue(app.buttons["restorePurchasesButton"].isHittable, "Restore should be on screen")
+      let lastPlan = app.buttons["lifetimePlanButton"]
+      XCTAssertTrue(lastPlan.isHittable, "Every plan should be on screen")
+      XCTAssertLessThanOrEqual(lastPlan.frame.maxY, bar.frame.minY, "The plans should not run under the buy button")
+    }
   }
 
   @MainActor
@@ -273,6 +294,12 @@ final class PurchaseFlowUITests: GetGripUITestCase {
 // MARK: - Location Tests
 
 final class LocationUITests: GetGripUITestCase {
+
+  /// Demo mode has access, so these reach the main screen, not the paywall.
+  override func setUpWithError() throws {
+    try super.setUpWithError()
+    app.launchArguments += ["-GGDemoMode", "YES"]
+  }
 
   @MainActor
   func testMapSelectionFlow() throws {
@@ -431,6 +458,12 @@ final class LocationUITests: GetGripUITestCase {
 
 final class SnowTypeUITests: GetGripUITestCase {
 
+  /// Demo mode has access, so these reach the main screen, not the paywall.
+  override func setUpWithError() throws {
+    try super.setUpWithError()
+    app.launchArguments += ["-GGDemoMode", "YES"]
+  }
+
   @MainActor
   func testSnowTypeButtonsExist() throws {
     app.launch()
@@ -439,8 +472,8 @@ final class SnowTypeUITests: GetGripUITestCase {
     if paywallTitle.waitForExistence(timeout: 5) { return }
 
     // Snow type buttons should be visible — check at least first few
-    let newFallen = app.otherElements["snowType_0"]     // newFallen
-    let fineGrained = app.otherElements["snowType_2"]   // fineGrained
+    let newFallen = app.buttons["snowType_grip.0"]     // newFallen
+    let fineGrained = app.buttons["snowType_grip.2"]   // fineGrained
 
     // Snow type buttons are in a horizontal scroll view, so they may need scrolling
     // At least one should be visible

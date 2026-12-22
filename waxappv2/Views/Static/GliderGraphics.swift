@@ -13,8 +13,8 @@
 //    BP        — base prep still ships in the older 180 g pack: a red head,
 //                a black stripe slanting up to the right, and the grade
 //                colour below. About 2.5 : 1.
-//    HS Liquid — a slim 125 ml aerosol with a white dome overcap, white can
-//                and the same ridge round the foot. About 3.6 : 1.
+//    HS Liquid — a slim 125 ml aerosol printed in the grade colour, with a
+//                cream dome overcap. About 3.6 : 1.
 //    TSP       — a tall powder canister with a flat white cap, the card
 //                fading from white into the grade colour. About 2.85 : 1.
 //
@@ -133,19 +133,36 @@ private struct ProCardPrint: View {
   var ridgeTop: CGFloat
   var code: String
   var letterColor: Color
+  /// Polar's card stays white: only the ridge line is printed in colour.
+  var isOutline = false
+  var band: TempRangeC?
+  var weight: String
 
   var body: some View {
     ZStack(alignment: .topLeading) {
-      SwixRidge(top: ridgeTop - 0.020, depth: 0.15, isBackdrop: true)
-        .fill(Color(red: 0.42, green: 0.45, blue: 0.50))
-      SwixRidge(top: ridgeTop, depth: 0.15)
-        .fill(gradeColor)
-      SwixRidge(top: ridgeTop, depth: 0.15)
-        .stroke(.white.opacity(0.85), lineWidth: size.height * 0.004)
+      if isOutline {
+        SwixRidge(top: ridgeTop, depth: 0.15)
+          .stroke(gradeColor, lineWidth: size.height * 0.022)
+      } else {
+        SwixRidge(top: ridgeTop - 0.020, depth: 0.15, isBackdrop: true)
+          .fill(Color(red: 0.42, green: 0.45, blue: 0.50))
+        SwixRidge(top: ridgeTop, depth: 0.15)
+          .fill(gradeColor)
+        SwixRidge(top: ridgeTop, depth: 0.15)
+          .stroke(.white.opacity(0.85), lineWidth: size.height * 0.004)
+      }
 
       if PrintDetail.showsFineDetail(height: size.height) {
-        TemperatureDisc(diameter: size.width * 0.24)
-          .position(x: size.width * 0.27, y: size.height * (ridgeTop + 0.10))
+        TemperatureDisc(diameter: size.width * 0.27)
+          .overlay {
+            if PrintDetail.showsSmallPrint(height: size.height), let band {
+              Text(verbatim: "\(band.max)°/\(band.min)°")
+                .font(.system(size: size.width * 0.062, weight: .bold).width(.condensed))
+                .foregroundStyle(.white)
+                .fixedSize()
+            }
+          }
+          .position(x: size.width * 0.28, y: size.height * (ridgeTop + 0.10))
       }
 
       if PrintDetail.showsText(height: size.height) {
@@ -156,33 +173,50 @@ private struct ProCardPrint: View {
         )
         .position(x: size.width * 0.50, y: size.height * (ridgeTop - 0.14))
       }
+
+      if PrintDetail.showsNames(height: size.height) {
+        Text(verbatim: "PRO")
+          .font(.system(size: size.width * 0.075, weight: .heavy).width(.expanded))
+          .foregroundStyle(letterColor)
+          .position(x: size.width * 0.50, y: size.height * (ridgeTop - 0.31))
+      }
+      if PrintDetail.showsSmallPrint(height: size.height) {
+        Text(verbatim: weight)
+          .font(.system(size: size.width * 0.060, weight: .bold).width(.condensed))
+          .foregroundStyle(isOutline ? gradeColor : gradeColor.contrastingTextColor.opacity(0.85))
+          .position(x: size.width * 0.82, y: size.height * 0.93)
+      }
     }
   }
 }
 
 /// PS and HS: white card, 60 g.
 struct GlideBlockGraphic: View {
-  var bodyColor: Color
-  var bandColor: Color?
-  var code: String = ""
+  let product: WaxProduct
+
+  private var code: String { product.code }
 
   var body: some View {
+    let bodyColor = WaxPrint.glideGrade(code)
+    let isPolar = code == "PSP"
     ProClamshell(aspect: 0.55, tabDepth: 0.080, cardColor: Color(white: 0.975), waxColor: bodyColor) { size in
       ProCardPrint(
         size: size, gradeColor: bodyColor, ridgeTop: 0.585, code: code,
-        letterColor: Color(red: 0.50, green: 0.53, blue: 0.57))
+        letterColor: isPolar ? bodyColor : Color(red: 0.50, green: 0.53, blue: 0.57), isOutline: isPolar,
+        band: product.band, weight: "60 g")
     }
   }
 }
 
 /// TS Black: charcoal card, squarer 40 g.
 struct GlideBlackGraphic: View {
-  var gradeColor: Color
-  var code: String = ""
+  let product: WaxProduct
+
+  private var code: String { product.code }
 
   var body: some View {
-    ProClamshell(aspect: 0.67, tabDepth: 0.100, cardColor: Color(red: 0.29, green: 0.30, blue: 0.33), waxColor: Color(white: 0.12)) { size in
-      ProCardPrint(size: size, gradeColor: gradeColor, ridgeTop: 0.600, code: code, letterColor: .white)
+    ProClamshell(aspect: 0.67, tabDepth: 0.100, cardColor: .ink("#6C7074"), waxColor: Color(white: 0.12)) { size in
+      ProCardPrint(size: size, gradeColor: WaxPrint.glideGrade(code), ridgeTop: 0.600, code: code, letterColor: .white, band: product.band, weight: "40 g")
     }
   }
 }
@@ -191,25 +225,35 @@ struct GlideBlackGraphic: View {
 
 /// Older full-colour 180 g pack: red head, black slanted stripe, grade body.
 struct GlideBasePrepGraphic: View {
-  var bodyColor: Color
-  var code: String = ""
+  let product: WaxProduct
 
-  static let headRed = Color(red: 0.84, green: 0.15, blue: 0.17)
+  private var code: String { product.code }
+
+  static let headRed = Color.ink("#E1242F")
 
   var body: some View {
-    ProClamshell(aspect: 0.40, tabDepth: 0.030, cardColor: bodyColor, waxColor: bodyColor) { size in
+    let look = WaxPrint.basePrep(code)
+    ProClamshell(aspect: 0.40, tabDepth: 0.030, cardColor: look.body, waxColor: look.body) { size in
       ZStack(alignment: .topLeading) {
-        Rectangle().fill(Self.headRed)
-          .frame(width: size.width, height: size.height * 0.215)
+        DiagonalBand(left: -0.045, right: -0.105, thickness: 0.30).fill(Self.headRed)
         DiagonalBand(left: 0.245, right: 0.185, thickness: 0.035).fill(Color(white: 0.08))
 
         if PrintDetail.showsText(height: size.height) {
-          let parts = PrintedCode.split(code)
-          PrintedCode(
-            letters: parts.letters, digits: parts.digits,
-            size: size.width * 0.34, letterColor: .white, italic: true
-          )
-          .position(x: size.width * 0.50, y: size.height * 0.38)
+          let angle = DiagonalBand.angle(left: 0.245, right: 0.185, in: size)
+          VStack(spacing: size.height * 0.006) {
+            PrintedCode(letters: code, size: size.width * 0.36, letterColor: look.code, italic: true)
+            if PrintDetail.showsNames(height: size.height), let name = WaxPrint.name(product) {
+              Text(verbatim: "BASEPREP")
+                .foregroundStyle(look.second)
+              Text(verbatim: name)
+                .foregroundStyle(look.code)
+            }
+          }
+          .font(.system(size: size.width * 0.125, weight: .heavy).width(.condensed))
+          .italic()
+          .fixedSize()
+          .rotationEffect(angle)
+          .position(x: size.width * 0.50, y: size.height * (PrintDetail.showsNames(height: size.height) ? 0.42 : 0.38))
         }
       }
     }
@@ -218,23 +262,16 @@ struct GlideBasePrepGraphic: View {
 
 // MARK: - HS Liquid aerosol
 
-nonisolated struct AerosolCan: Shape {
-  func path(in rect: CGRect) -> Path {
-    var path = Path()
-    path.move(to: rect.unit(0.0, 0.215))
-    path.addLine(to: rect.unit(0.0, 0.975))
-    path.addQuadCurve(to: rect.unit(0.08, 1.0), control: rect.unit(0.0, 1.0))
-    path.addLine(to: rect.unit(0.92, 1.0))
-    path.addQuadCurve(to: rect.unit(1.0, 0.975), control: rect.unit(1.0, 1.0))
-    path.addLine(to: rect.unit(1.0, 0.215))
-    path.closeSubpath()
-    return path
-  }
+/// Can and dome overcap share a diameter, and the same rim ellipse at the
+/// foot and at the seam.
+nonisolated enum AerosolGeometry {
+  static let rim: CGFloat = 0.012
+  static let can = CylinderSide(left: 0, right: 1, top: 0.215, bottom: 0.980, rim: rim)
 }
 
-/// Dome overcap, same diameter as the can.
 nonisolated struct AerosolCap: Shape {
   func path(in rect: CGRect) -> Path {
+    let bulge = 0.225 + AerosolGeometry.rim * 4 / 3
     var path = Path()
     path.move(to: rect.unit(0.0, 0.225))
     path.addLine(to: rect.unit(0.0, 0.070))
@@ -243,47 +280,47 @@ nonisolated struct AerosolCap: Shape {
       control1: rect.unit(0.0, -0.020),
       control2: rect.unit(1.0, -0.020))
     path.addLine(to: rect.unit(1.0, 0.225))
+    path.addCurve(to: rect.unit(0.0, 0.225), control1: rect.unit(1.0, bulge), control2: rect.unit(0.0, bulge))
     path.closeSubpath()
     return path
   }
 }
 
 struct GlideLiquidGraphic: View {
-  var bodyColor: Color
-  var labelColor: Color?
-  var code: String = ""
+  let product: WaxProduct
+
+  private static let cream = Color(red: 0.965, green: 0.960, blue: 0.930)
 
   var body: some View {
     ContainerCanvas(aspect: 0.28, baseline: 0.975) { size in
       let line = size.height * 0.003
 
       ZStack(alignment: .topLeading) {
-        AerosolCan().fill(Color(white: 0.975))
-        ZStack(alignment: .topLeading) {
-          SwixRidge(top: 0.630, depth: 0.075, isBackdrop: true)
-            .fill(Color(red: 0.42, green: 0.45, blue: 0.50))
-          SwixRidge(top: 0.640, depth: 0.075).fill(bodyColor)
-          SwixRidge(top: 0.640, depth: 0.075)
-            .stroke(.white.opacity(0.85), lineWidth: size.height * 0.003)
+        AerosolGeometry.can.fill(WaxPrint.liquidCan(product.code))
+        // The can is 5.4 radii tall below the cap.
+        WrappedLabel(top: 0.225, radius: 0.5, rim: AerosolGeometry.rim) { p in
+          let digits = product.code.filter(\.isNumber)
+          p.fill(p.rect(x: -1.7...1.7, y: 5.02...5.8), Self.cream)
 
           if PrintDetail.showsText(height: size.height) {
-            let parts = PrintedCode.split(code)
-            PrintedCode(
-              letters: parts.letters, digits: parts.digits,
-              size: size.width * 0.40,
-              letterColor: Color(red: 0.50, green: 0.53, blue: 0.57), digitColor: bodyColor
-            )
-            .position(x: size.width * 0.50, y: size.height * 0.53)
+            p.text("HS", .condensed, cap: 0.42, at: CGPoint(x: 0, y: 0.92), color: .white, maxWidth: 1.3)
+            p.text(digits, .condensed, cap: 1.02, at: CGPoint(x: 0, y: 1.98), color: .white, maxWidth: 1.45)
+          }
+          if PrintDetail.showsNames(height: size.height) {
+            p.fill(p.rect(x: -0.95...0.95, y: 2.74...2.775), .white.opacity(0.8))
+            p.text("LIQUID", .small, cap: 0.22, at: CGPoint(x: 0, y: 3.04), color: .white, maxWidth: 1.4)
+          }
+          if PrintDetail.showsSmallPrint(height: size.height), let band = product.band {
+            p.text("\(band.max)/\(band.min)°C", .small, cap: 0.20, at: CGPoint(x: 0, y: 3.48), color: .white, maxWidth: 1.4)
+            p.text("125 ml", .small, cap: 0.16, at: CGPoint(x: 0, y: 4.66), color: .white, maxWidth: 1.2)
           }
         }
-        .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .mask(AerosolCan())
-        AerosolCan().cylinderLit()
-        AerosolCan().stroke(.black.opacity(0.16), lineWidth: line)
+        .mask(AerosolGeometry.can)
+        AerosolGeometry.can.cylinderLit()
+        AerosolGeometry.can.stroke(.black.opacity(0.16), lineWidth: line)
 
-        AerosolCap().fill(Color(white: 0.985))
+        AerosolCap().fill(Self.cream)
         AerosolCap().cylinderLit()
-        AerosolCap().fill(ContainerLight.plasticSheen).blendMode(.screen).opacity(0.6)
         AerosolCap().stroke(.black.opacity(0.18), lineWidth: line)
       }
       .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -307,39 +344,44 @@ nonisolated enum PowderCapGeometry {
 }
 
 struct GlidePowderGraphic: View {
-  /// Grade colour of the printed card.
-  var gradeColor: Color
-  var code: String = ""
+  let product: WaxProduct
 
   var body: some View {
+    let grade = WaxPrint.glideGrade(product.code)
+    let grey = Color(red: 0.50, green: 0.53, blue: 0.57)
+
     ContainerCanvas(aspect: 0.35, baseline: 0.975) { size in
       let line = size.height * 0.003
 
       ZStack(alignment: .topLeading) {
         PowderCanister().fill(Color(white: 0.975))
-        ZStack(alignment: .topLeading) {
-          // The card fades from white into the grade colour.
+        // The card fades from white into the grade colour.
+        PowderCanister().fill(
           LinearGradient(
             stops: [
-              .init(color: .clear, location: 0.40),
-              .init(color: gradeColor.opacity(0.55), location: 0.72),
+              .init(color: grade.opacity(0), location: 0.40),
+              .init(color: grade.opacity(0.55), location: 0.72),
             ],
-            startPoint: .top, endPoint: .bottom)
-          SwixRidge(top: 0.680, depth: 0.070).fill(gradeColor)
-          SwixRidge(top: 0.680, depth: 0.070)
-            .stroke(.white.opacity(0.85), lineWidth: size.height * 0.003)
+            startPoint: .top, endPoint: .bottom))
+        // The canister is 5.3 radii tall below the cap.
+        WrappedLabel(top: 0.105, radius: 0.47, rim: 0.016) { p in
+          p.fill(p.ridge(top: 3.18, depth: 0.46, bottom: 5.6, isBackdrop: true), Color(red: 0.42, green: 0.45, blue: 0.50))
+          p.fill(p.ridge(top: 3.30, depth: 0.46, bottom: 5.6), grade)
 
           if PrintDetail.showsText(height: size.height) {
-            let parts = PrintedCode.split(code)
-            PrintedCode(
-              letters: parts.letters, digits: parts.digits,
-              size: size.width * 0.34,
-              letterColor: Color(red: 0.50, green: 0.53, blue: 0.57), digitColor: gradeColor
-            )
-            .position(x: size.width * 0.50, y: size.height * 0.45)
+            let code = PrintedCode.split(product.code)
+            let isWide = code.digits.count > 1
+            p.text(code.letters, .condensed, cap: 0.60, at: CGPoint(x: isWide ? -0.38 : -0.24, y: 2.24), color: grey, maxWidth: isWide ? 0.92 : 1.02)
+            p.text(code.digits, .condensed, cap: 0.60, at: CGPoint(x: isWide ? 0.50 : 0.56, y: 2.24), color: grade, maxWidth: 0.62)
+          }
+          if PrintDetail.showsNames(height: size.height) {
+            p.text("PRO", .wide, cap: 0.17, at: CGPoint(x: 0, y: 1.36), color: grey)
+          }
+          if PrintDetail.showsSmallPrint(height: size.height), let band = product.band {
+            let ink = grade.contrastingTextColor.opacity(0.9)
+            p.text("\(band.max)/\(band.min)°C", .small, cap: 0.20, at: CGPoint(x: 0, y: 4.26), color: ink, maxWidth: 1.4)
           }
         }
-        .frame(width: size.width, height: size.height, alignment: .topLeading)
         .mask(PowderCanister())
         PowderCanister().cylinderLit()
         PowderCanister().stroke(.black.opacity(0.16), lineWidth: line)
@@ -361,43 +403,40 @@ struct GlidePowderGraphic: View {
 struct WaxIcon: View {
   let product: WaxProduct
 
-  private var primary: Color { Color(hex: product.primaryColor) ?? .gray }
-  private var secondary: Color? { product.secondaryColor.flatMap { Color(hex: $0) } }
-
   var body: some View {
     switch (product.brand, product.seriesCode) {
     case (.rode, "K"):
-      RodeKlisterView(gradeColor: primary, accentColor: secondary, code: product.code)
+      RodeKlisterView(product: product)
     case (.rode, _):
-      RodeCanGraphic(gradeColor: primary, code: product.code)
+      RodeCanGraphic(product: product)
 
     case (.swix, "VP"):
-      WaxCanVPGraphic(gradeColor: secondary ?? primary, code: product.code)
+      WaxCanVPGraphic(product: product)
     case (.swix, "KN"):
-      KlisterNeroView(accentColor: secondary ?? primary, code: product.code)
+      KlisterNeroView(product: product)
     case (.swix, "K"):
-      KlisterUniversalView(stripeColor: secondary, code: product.code)
+      KlisterUniversalView(product: product)
     case (.swix, "KX"):
       // KX20 is a base klister, but it ships in the same tube.
-      KlisterCanView(bodyColor: primary, labelColor: secondary, code: product.code)
+      KlisterCanView(product: product)
 
     case (.swix, "TS"):
-      GlideBlackGraphic(gradeColor: secondary ?? primary, code: product.code)
+      GlideBlackGraphic(product: product)
     case (.swix, "BP"):
-      GlideBasePrepGraphic(bodyColor: primary, code: product.code)
+      GlideBasePrepGraphic(product: product)
 
     default:
       switch product.kind {
       case .klister:
-        KlisterCanView(bodyColor: primary, labelColor: secondary, code: product.code)
+        KlisterCanView(product: product)
       case .glideHot, .glideBase:
-        GlideBlockGraphic(bodyColor: primary, bandColor: secondary, code: product.code)
+        GlideBlockGraphic(product: product)
       case .glideLiquid:
-        GlideLiquidGraphic(bodyColor: primary, labelColor: secondary, code: product.code)
+        GlideLiquidGraphic(product: product)
       case .glidePowder:
-        GlidePowderGraphic(gradeColor: primary, code: product.code)
+        GlidePowderGraphic(product: product)
       case .hardwax, .binder:
-        WaxCanGraphic(bodyColor: primary, bandColor: secondary, code: product.code)
+        WaxCanGraphic(product: product)
       }
     }
   }
@@ -442,12 +481,9 @@ extension WaxIcon {
 // MARK: - Previews
 
 #Preview("Gliders") {
+  let ids = ["swix.PS6", "swix.PSP", "swix.TS8", "swix.BP77", "swix.HS8L", "swix.TSP7"]
   HStack(alignment: .bottom, spacing: 16) {
-    GlideBlockGraphic(bodyColor: Color(hex: "#2C68BD")!, code: "PS6")
-    GlideBlackGraphic(gradeColor: Color(hex: "#D23A2B")!, code: "TS8")
-    GlideBasePrepGraphic(bodyColor: Color(hex: "#6A3F9E")!, code: "BP77")
-    GlideLiquidGraphic(bodyColor: Color(hex: "#D23A2B")!, code: "HS8L")
-    GlidePowderGraphic(gradeColor: Color(hex: "#D23A2B")!, code: "TSP8")
+    ForEach(ids.compactMap(WaxCatalog.product(withID:))) { WaxIcon(product: $0) }
   }
   .frame(height: 220)
   .padding()

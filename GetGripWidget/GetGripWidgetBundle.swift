@@ -4,12 +4,15 @@
 //
 
 import SwiftUI
+import AppIntents
 import WidgetKit
 
 @main
 struct GetGripWidgetBundle: WidgetBundle {
   var body: some Widget {
     WaxWidget()
+    WaxHoursWidget()
+    PrepGuideControl()
   }
 }
 
@@ -29,6 +32,41 @@ struct WaxWidget: Widget {
       .accessoryInline, .accessoryCircular, .accessoryRectangular,
     ])
   }
+}
+
+/// Which wax hour by hour, for planning when to go.
+struct WaxHoursWidget: Widget {
+  let kind = "WaxHoursWidget"
+
+  var body: some WidgetConfiguration {
+    AppIntentConfiguration(kind: kind, intent: WaxWidgetIntent.self, provider: WaxWidgetProvider()) { entry in
+      WaxHoursView(entry: entry)
+    }
+    .configurationDisplayName("Coming hours")
+    .description("WidgetHours_Description")
+    .supportedFamilies([.systemMedium, .accessoryRectangular])
+  }
+}
+
+/// Straight to the step-by-step guide from Control Center, the Lock Screen
+/// or the Action button.
+struct PrepGuideControl: ControlWidget {
+  var body: some ControlWidgetConfiguration {
+    StaticControlConfiguration(kind: "PrepGuideControl") {
+      ControlWidgetButton(action: OpenPrepGuideIntent()) {
+        Label("How to prep your skis", systemImage: "checklist")
+      }
+    }
+    .displayName("How to prep your skis")
+    .description("PrepControl_Description")
+  }
+}
+
+#Preview("Hours", as: .systemMedium) {
+  WaxHoursWidget()
+} timeline: {
+  WaxEntry.sample(choice: .automatic)
+  WaxEntry.sample(choice: .grip)
 }
 
 #Preview("Small", as: .systemSmall) {

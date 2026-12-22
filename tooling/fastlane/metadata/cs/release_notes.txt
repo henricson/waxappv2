@@ -1,3 +1,8 @@
+• Příští hodiny: uvidíte, který vosk se hodí hodinu po hodině a kdy přemazat – v aplikaci i v nových widgetech na ploše a zamčené obrazovce
+• Jak namazat lyže: průvodce krok za krokem pro dnešní sníh, jen stoupání, nebo skluz i stoupání
+• Zeptejte se zkratkou na dnešní vosk a přípravu lyží, i ve Spotlightu
+• Nově nakreslené krabičky, tuby a balení ve skutečných barvách
+• Přehlednější hlavní obrazovka: vidíte, pro jaké podmínky výběr platí a jak se mění, když zkusíte jiné
 • Karty detailu vosku: klepněte na libovolný vosk — v doporučení, grafu, knihovně i widgetech — a zobrazte si teplotní rozsahy podle typu sněhu i návod k aplikaci krok za krokem
 • Adaptivní rozvržení navržené pro iPad a širší obrazovky
 • Vylepšené widgety na plochu a zamčenou obrazovku, včetně formátu Extra Large pro iPad a ukazatelů teplotního rozsahu na zamčené obrazovce

@@ -69,6 +69,8 @@ struct MainView: View {
   @State private var showPaywall = false
   @State private var showWaxLibrary = false
   @State private var showSettings = false
+  /// The guide on show, with the plan as it was when it was opened.
+  @State private var prepPlan: PrepPlan?
   @State private var isUserInitiatedLocationRequest = false
 
   /// Width the page is laid out in. Measured rather than read from the
@@ -81,6 +83,15 @@ struct MainView: View {
   /// Set when finding the location and weather has taken long enough that
   /// the screen should stop waiting and show what it has.
   @State private var loadingTimedOut = false
+  /// False once the pick has scrolled out of sight; the bar stands in.
+  @State private var isHeroVisible = true
+
+  private static let topID = "top"
+  private static let adjustID = "adjust"
+
+  private var conditionsText: ConditionsText {
+    ConditionsText(recStore: recStore, hasWeather: weatherStore.hasLoadedWeather, unitRaw: temperatureUnitRaw)
+  }
 
   @Namespace private var glassNamespace
 
@@ -97,7 +108,9 @@ struct MainView: View {
   }
 
   private var showAttribution: Bool {
-    recStore.isSameAsWeatherKit && weatherStore.hasLoadedWeather
+    // The coming hours are on screen whatever the chart is set to, so the
+    // credit is too; it leaving also made the page jump mid-drag.
+    weatherStore.hasLoadedWeather
   }
 
   private var isWide: Bool {
@@ -173,6 +186,11 @@ struct MainView: View {
         .sheet(isPresented: $showMapSelection) { MapSelectView() }
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .sheet(isPresented: $showSettings) { AboutView() }
+        .sheet(item: $prepPlan) { PrepGuideView(plan: $0, includesGlide: recStore.activeDomain == .glide) }
+        .onChange(of: AppRoute.shared.pending, initial: true) { _, _ in followRoute() }
+        .onChange(of: recStore.topPick?.id) { _, _ in followRoute() }
+        .onChange(of: storeManager.hasAccess) { _, _ in followRoute() }
+        .onChange(of: isAwaitingFirstConditions) { _, _ in followRoute() }
         .sheet(item: $detailProduct) { product in
           WaxDetailView(product: product)
         }
@@ -206,6 +224,7 @@ struct MainView: View {
           switch DemoMode.screen {
           case "library": showWaxLibrary = true
           case "map": showMapSelection = true
+          case "prep": openPrepGuide()
           default: break
           }
         }
@@ -237,13 +256,17 @@ extension MainView {
     ZStack {
       backgroundGradient
 
+      ScrollViewReader { scroller in
       ScrollView(.vertical) {
         VStack(spacing: 16) {
-          if isWide {
-            wideTopSection
-          } else {
-            compactTopSection
+          Group {
+            if isWide {
+              wideTopSection(scroller)
+            } else {
+              compactTopSection(scroller)
+            }
           }
+          .id(Self.topID)
 
           ganttSection
 
@@ -256,6 +279,19 @@ extension MainView {
         proxy.size
       } action: { size in
         availableSize = size
+      }
+      .overlay(alignment: .top) {
+        if !isHeroVisible, let top = recStore.topPick {
+          PickBar(
+            product: top.product, text: conditionsText,
+            onShowPick: { withAnimation(.smooth) { scroller.scrollTo(Self.topID, anchor: .top) } },
+            onReturn: returnToNow)
+            .padding(.horizontal)
+            .padding(.top, 4)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+      }
+      .animation(.smooth(duration: 0.3), value: isHeroVisible)
       }
     }
     .onGeometryChange(for: EdgeInsets.self) { proxy in
@@ -277,10 +313,12 @@ extension MainView {
   /// width that is still a single column (a narrow iPad split view), the
   /// pick sits in a readable column while the snow picker uses the width.
   @ViewBuilder
-  fileprivate var compactTopSection: some View {
+  fileprivate func compactTopSection(_ scroller: ScrollViewProxy) -> some View {
     VStack(spacing: 16) {
       domainPicker
         .padding(.top, 4)
+
+      conditionsPill(scroller)
 
       updatingBadge
 
@@ -290,10 +328,14 @@ extension MainView {
             ? heroHeight(preferred: LayoutConstants.regularHeroHeight, share: 0.4)
             : heroHeight(preferred: LayoutConstants.heroHeight, share: 0.36, minimum: 215))
 
+      prepButton
+
       alternativesSection
     }
     .frame(maxWidth: horizontalSizeClass == .regular ? LayoutConstants.regularContentWidth : .infinity)
 
+    outlookSection
+    adjustHeader
     conditionsSection
   }
 
@@ -305,20 +347,26 @@ extension MainView {
     heroHeight(preferred: LayoutConstants.wideHeroHeight, share: 0.5)
   }
 
-  fileprivate var wideTopSection: some View {
+  fileprivate func wideTopSection(_ scroller: ScrollViewProxy) -> some View {
     VStack(spacing: 16) {
       domainPicker
         .padding(.top, 4)
 
+      conditionsPill(scroller)
+
       updatingBadge
 
       HStack(alignment: .top, spacing: 24) {
-        heroSection
-          .frame(maxWidth: .infinity)
-          .frame(height: wideHeroHeight)
+        VStack(spacing: 12) {
+          heroSection
+            .frame(maxWidth: .infinity)
+            .frame(height: wideHeroHeight)
+          prepButton
+        }
 
         VStack(alignment: .leading, spacing: 16) {
           alternativesGrid
+          outlookSection
           conditionsSection
           Spacer(minLength: 0)
         }
@@ -377,10 +425,10 @@ extension MainView {
             // and a custom shape renders washed-out grey next to the text.
             DomainGlyph(
               domain: domain,
-              color: isActive || colorScheme == .dark ? .white : .black)
+              color: isActive ? tintColor.contrastingTextColor : (colorScheme == .dark ? .white : .black))
           }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(isActive ? Color.white : Color.primary)
+            .foregroundStyle(isActive ? tintColor.contrastingTextColor : Color.primary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 11)
             .contentShape(.capsule)
@@ -406,6 +454,7 @@ extension MainView {
 
   fileprivate var heroSection: some View {
     heroContent
+      .onScrollVisibilityChange(threshold: 0.3) { isHeroVisible = $0 }
       .animation(.smooth(duration: 0.3), value: loadingStep == nil)
       .animation(.smooth(duration: 0.3), value: isAwaitingFirstConditions)
   }
@@ -577,19 +626,106 @@ extension MainView {
     }
   }
 
+  // MARK: Prep
+
+  /// From "which wax" to "how": the natural next step after the pick.
+  @ViewBuilder
+  fileprivate var prepButton: some View {
+    if !recStore.hasNoVisibleSeries, !isAwaitingFirstConditions, recStore.topPick != nil {
+      Button(action: openPrepGuide) {
+        Label("How to prep your skis", systemImage: "checklist")
+          .font(.subheadline.weight(.semibold))
+          .padding(.horizontal, 8)
+          .padding(.vertical, 3)
+      }
+      .buttonStyle(.glass)
+      .accessibilityIdentifier("prepButton")
+    }
+  }
+
+  // MARK: Coming hours
+
+  @ViewBuilder
+  fileprivate var outlookSection: some View {
+    if recStore.outlook.hours.count > 1, !recStore.hasNoVisibleSeries {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(alignment: .firstTextBaseline) {
+          SectionHeader("Coming hours")
+          Spacer(minLength: 8)
+          if let verdict = recStore.outlook.verdict(products: recStore.candidates) {
+            Text(verbatim: verdict.text)
+              .font(.footnote)
+              .foregroundStyle(.secondary)
+              .padding(.trailing)
+          }
+        }
+        OutlookStrip()
+      }
+      .padding(.top, 8)
+      .transition(.opacity)
+    }
+  }
+
   // MARK: Conditions
+
+  /// Says what the pick below is for, and leads to what decides it.
+  @ViewBuilder
+  fileprivate func conditionsPill(_ scroller: ScrollViewProxy) -> some View {
+    if !recStore.hasNoVisibleSeries, !isAwaitingFirstConditions {
+      ConditionsPill(text: conditionsText) {
+        withAnimation(.smooth(duration: 0.5)) {
+          scroller.scrollTo(Self.adjustID, anchor: UnitPoint(x: 0.5, y: 0.14))
+        }
+      }
+      .animation(.smooth(duration: 0.3), value: conditionsText.line)
+    }
+  }
+
+  fileprivate func returnToNow() {
+    withAnimation(.smooth(duration: 0.35)) { recStore.returnToNow() }
+  }
+
+  /// Where the conditions come from, or the way back when they were changed.
+  @ViewBuilder
+  fileprivate var conditionsSource: some View {
+    if conditionsText.canReturn {
+      // The bar has its own while it is up.
+      if isHeroVisible { ReturnToNowButton(action: returnToNow) }
+    } else {
+      LocationSourceIndicator(
+        isManualOverride: locStore.locationStatus == .manual_override,
+        isUsingWeatherData: recStore.isSameAsWeatherKit
+      )
+    }
+  }
+
+  /// Snow and temperature are two halves of one question, so they share a
+  /// title that says what moving them does.
+  fileprivate var adjustHeader: some View {
+    HStack(alignment: .center) {
+      Text("Adjust_Title")
+        .font(.title3.weight(.semibold))
+        .accessibilityAddTraits(.isHeader)
+      Spacer(minLength: 8)
+      conditionsSource
+    }
+    .frame(minHeight: 32)
+    .padding(.horizontal)
+    .padding(.top, 14)
+    .id(Self.adjustID)
+  }
 
   fileprivate var conditionsSection: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline) {
         SectionHeader("Snow")
         Spacer(minLength: 8)
-        LocationSourceIndicator(
-          isManualOverride: locStore.locationStatus == .manual_override,
-          isUsingWeatherData: recStore.isSameAsWeatherKit
-        )
-        .padding(.trailing)
+        if isWide {
+          conditionsSource
+            .padding(.trailing)
+        }
       }
+      .id(isWide ? Self.adjustID : "snow")
 
       SnowTypeButtons(store: recStore)
         .frame(height: 46)
@@ -716,6 +852,25 @@ extension MainView {
 // MARK: - Actions
 
 extension MainView {
+  fileprivate func openPrepGuide() {
+    prepPlan = recStore.prepPlan
+  }
+
+  /// Goes where Siri or a control asked, once there is something to show.
+  fileprivate func followRoute() {
+    guard storeManager.hasAccess, !waxStore.needsOnboarding, let destination = AppRoute.shared.pending else { return }
+    switch destination {
+    case .prepGuide:
+      guard recStore.topPick != nil, !isAwaitingFirstConditions else { return }
+      detailProduct = nil
+      openPrepGuide()
+    case .wax(let id):
+      prepPlan = nil
+      detailProduct = WaxCatalog.product(withID: id)
+    }
+    AppRoute.shared.pending = nil
+  }
+
   fileprivate func handleLocationButtonTap() {
     switch locStore.authorizationStatus {
     case .denied, .restricted:

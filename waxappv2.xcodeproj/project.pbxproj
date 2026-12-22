@@ -92,8 +92,10 @@
 				Data/WaxModel.swift,
 				Extensions/Color.swift,
 				Localizable.xcstrings,
+				Services/AppRoute.swift,
 				Services/SharedAppState.swift,
 				Services/SnowTypeClassifier.swift,
+				Services/WaxOutlook.swift,
 				Services/WaxRecommender.swift,
 				Services/WeatherDigest.swift,
 				Services/WeatherService.swift,
@@ -102,7 +104,10 @@
 				Views/Static/DomainGlyph.swift,
 				Views/Static/GliderGraphics.swift,
 				Views/Static/KlisterCanGraphic.swift,
+				Views/Static/LabelWrap.swift,
 				Views/Static/WaxCanGraphic.swift,
+				Views/Static/WaxPrint.swift,
+				Views/Static/WaxRibbon.swift,
 			);
 			target = A1B2C3D4E5F6000000000107 /* GetGripWidgetExtension */;
 		};

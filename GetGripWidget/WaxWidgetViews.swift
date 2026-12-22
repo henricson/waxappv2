@@ -8,7 +8,8 @@
 //    eyebrow   GRIP / GLIDE, with its glyph flush to the text's edge
 //    primary   the wax code, bold — the name printed on the container
 //    secondary the wax name
-//    badges    capsules for facts: the range "−8° → −3°" and a base layer
+//    next      what the coming hours bring: "V45 from 14", "Good until 21"
+//    ribbon    those hours as a strip in the waxes' own colours
 //
 //  Small shows one wax unless asked for two; medium and large have room for
 //  grip and glide, and give a single wax a proper hero with its companions.
@@ -24,7 +25,7 @@ struct WaxWidgetView: View {
 
   var body: some View {
     content
-      .containerBackground(for: .widget) { background }
+      .containerBackground(for: .widget) { WaxWidgetBackground(entry: entry) }
       .widgetURL(entry.domains(roomForTwo: false).first.map(\.appURL))
   }
 
@@ -47,12 +48,16 @@ struct WaxWidgetView: View {
       }
     }
   }
+}
 
-  /// A faint wash of the top pick's colour, as behind the app's hero.
-  private var background: some View {
+/// A faint wash of the top pick's colour, as behind the app's hero.
+struct WaxWidgetBackground: View {
+  let entry: WaxEntry
+
+  var body: some View {
     let product = entry.domains(roomForTwo: false).first.flatMap { entry.pick(for: $0)?.top?.product }
     let tint = product.flatMap { Color(hex: $0.backgroundColor) } ?? .accentColor
-    return ZStack {
+    ZStack {
       Color(.systemBackground)
       LinearGradient(
         colors: [tint.opacity(0.20), tint.opacity(0.03)],
@@ -110,6 +115,8 @@ private struct ConditionsLine: View {
   /// Spell out the snow type where there is room for it.
   var showsSnowName = false
 
+  @Environment(\.widgetFamily) private var family
+
   var body: some View {
     HStack(spacing: 4) {
       if let place = entry.placeName {
@@ -127,15 +134,90 @@ private struct ConditionsLine: View {
             .accessibilityLabel(snow.title)
         }
       }
-      if let temperature = entry.temperatureDisplayText {
+      if let temperature = family == .systemSmall ? entry.degreesText : entry.temperatureDisplayText {
         Text(temperature)
           .fontWeight(.semibold)
           .monospacedDigit()
           .foregroundStyle(.primary)
+          .layoutPriority(1)
       }
     }
     .font(.caption)
     .foregroundStyle(.secondary)
+  }
+}
+
+/// The answer to "will it hold?": the next wax and when it takes over, led by
+/// a dot in its colour, or how long this one is good for.
+private struct NextLine: View {
+  let verdict: OutlookVerdict?
+  var font: Font = .caption
+
+  var body: some View {
+    if let verdict {
+      HStack(spacing: 5) {
+        switch verdict {
+        case .changes(let product, _):
+          Circle()
+            .fill(Color(hex: product.backgroundColor) ?? .accentColor)
+            .frame(width: 8, height: 8)
+            .widgetAccentable()
+        case .holds:
+          Image(systemName: "checkmark")
+            .font(.system(size: 9, weight: .heavy))
+            .foregroundStyle(.secondary)
+        }
+        Text(verbatim: verdict.text)
+          .fontWeight(.medium)
+          .monospacedDigit()
+          .lineLimit(1)
+          .minimumScaleFactor(0.65)
+      }
+      .font(font)
+      .accessibilityElement(children: .combine)
+    }
+  }
+}
+
+/// The coming hours as a small table: time and temperature on top, and one
+/// ribbon of wax for each domain underneath, on the same scale.
+private struct HoursTable: View {
+  let entry: WaxEntry
+  let domains: [WaxDomain]
+  /// Hours between two labels.
+  var step = 2
+  var ribbonHeight: CGFloat = 18
+
+  var body: some View {
+    let labelled = stride(from: 0, to: entry.hours.count, by: step).map { entry.hours[$0] }
+
+    VStack(alignment: .leading, spacing: 5) {
+      GeometryReader { proxy in
+        let unit = proxy.size.width / CGFloat(max(1, entry.hours.count))
+        ForEach(Array(labelled.enumerated()), id: \.element.id) { index, hour in
+          VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: OutlookVerdict.hour(hour.date))
+              .foregroundStyle(.secondary)
+            Text(verbatim: entry.degreesText(hour))
+              .fontWeight(.semibold)
+          }
+          .font(.caption2)
+          .monospacedDigit()
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+          .frame(width: unit * CGFloat(step), alignment: .leading)
+          .offset(x: unit * CGFloat(index * step))
+        }
+      }
+      .frame(height: 27)
+      .accessibilityHidden(true)
+
+      ForEach(domains, id: \.self) { domain in
+        if let pick = entry.pick(for: domain), !pick.stretches.isEmpty {
+          WaxRibbon(stretches: pick.stretches, height: ribbonHeight)
+        }
+      }
+    }
   }
 }
 
@@ -229,11 +311,24 @@ private struct IconColumn: View {
   let width: CGFloat
   let height: CGFloat
 
+  @Environment(\.widgetRenderingMode) private var renderingMode
+
   var body: some View {
-    WaxIcon(product: product)
+    icon
       .frame(width: min(width, height * WaxIcon.aspect(for: product)), height: height)
       .frame(width: width, height: height, alignment: .bottom)
       .accessibilityHidden(true)
+  }
+
+  /// On a tinted or clear Home Screen only opacity survives, which would
+  /// leave a solid silhouette; brightness is turned into opacity there.
+  @ViewBuilder
+  private var icon: some View {
+    if renderingMode == .fullColor {
+      WaxIcon(product: product)
+    } else {
+      WaxIcon(product: product).luminanceToAlpha()
+    }
   }
 }
 
@@ -341,15 +436,23 @@ private struct SmallWaxView: View {
     }
   }
 
+  /// The wax, then what the coming hours do to it, on the widget's floor.
   @ViewBuilder
   private func single(_ domain: WaxDomain) -> some View {
     if let pick = entry.pick(for: domain), let top = pick.top {
-      HStack(alignment: .bottom, spacing: 10) {
-        IconColumn(product: top.product, width: 42, height: 70)
-        VStack(alignment: .leading, spacing: 5) {
-          DomainLabel(domain: domain)
-          WaxTitle(product: top.product, codeFont: .title2)
-          PickBadges(entry: entry, pick: pick, top: top, maxCount: 1)
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(alignment: .bottom, spacing: 10) {
+          IconColumn(product: top.product, width: 44, height: 70)
+          VStack(alignment: .leading, spacing: 4) {
+            DomainLabel(domain: domain)
+            WaxTitle(product: top.product, codeFont: .title2)
+            if let prep = pick.preparation { PrepBadge(advice: prep) }
+          }
+        }
+        if pick.verdict != nil {
+          NextLine(verdict: pick.verdict)
+        } else {
+          RangeBadge(entry: entry, range: top.matchedRange)
         }
       }
     } else {
@@ -403,22 +506,26 @@ private struct MediumWaxView: View {
     }
   }
 
+  /// One wax with its day: the pick on top, the hours along the bottom.
   @ViewBuilder
   private func hero(_ domain: WaxDomain) -> some View {
     if let pick = entry.pick(for: domain), let top = pick.top {
-      HStack(alignment: .bottom, spacing: 14) {
-        IconColumn(product: top.product, width: 58, height: 92)
-        VStack(alignment: .leading, spacing: 6) {
-          DomainLabel(domain: domain)
-          WaxTitle(product: top.product, codeFont: .title2, nameFont: .subheadline)
-          HStack(spacing: 10) {
-            PickBadges(entry: entry, pick: pick, top: top)
-            if pick.preparation?.product == nil, !pick.alternatives.isEmpty {
-              AlternativesRow(products: Array(pick.alternatives.prefix(2)), iconHeight: 18)
-            }
+      VStack(alignment: .leading, spacing: 7) {
+        HStack(alignment: .center, spacing: 12) {
+          IconColumn(product: top.product, width: 36, height: entry.hours.isEmpty ? 88 : 54)
+          VStack(alignment: .leading, spacing: 2) {
+            DomainLabel(domain: domain)
+            WaxTitle(product: top.product, codeFont: .title3)
+          }
+          Spacer(minLength: 6)
+          VStack(alignment: .trailing, spacing: 5) {
+            NextLine(verdict: pick.verdict)
+            PickBadges(entry: entry, pick: pick, top: top, maxCount: 1)
           }
         }
-        Spacer(minLength: 0)
+        if !entry.hours.isEmpty {
+          HoursTable(entry: entry, domains: [domain], ribbonHeight: 16)
+        }
       }
     } else {
       VStack(alignment: .leading, spacing: 6) {
@@ -433,11 +540,16 @@ private struct MediumWaxView: View {
   private func card(_ domain: WaxDomain) -> some View {
     HStack(alignment: .bottom, spacing: 10) {
       if let pick = entry.pick(for: domain), let top = pick.top {
-        IconColumn(product: top.product, width: 40, height: 74)
-        VStack(alignment: .leading, spacing: 5) {
+        IconColumn(product: top.product, width: 44, height: 82)
+        VStack(alignment: .leading, spacing: 4) {
           DomainLabel(domain: domain)
           WaxTitle(product: top.product)
-          PickBadges(entry: entry, pick: pick, top: top, maxCount: 1)
+          if let prep = pick.preparation { PrepBadge(advice: prep) }
+          if pick.verdict != nil {
+            NextLine(verdict: pick.verdict, font: .caption2)
+          } else {
+            RangeBadge(entry: entry, range: top.matchedRange)
+          }
         }
       } else {
         VStack(alignment: .leading, spacing: 6) {
@@ -457,15 +569,29 @@ private struct MediumWaxView: View {
 private struct LargeWaxView: View {
   let entry: WaxEntry
 
+  @Environment(\.widgetFamily) private var family
+
+  /// The tall size has room for the artwork to be the size it is in the app.
+  private func iconHeight(isOnly: Bool) -> CGFloat? {
+    if family == .systemExtraLargePortrait { return isOnly ? 220 : 160 }
+    return entry.hours.isEmpty ? nil : (isOnly ? 150 : 88)
+  }
+
   var body: some View {
     let domains = entry.domains(roomForTwo: true)
 
-    VStack(alignment: .leading, spacing: 14) {
+    VStack(alignment: .leading, spacing: 10) {
       ConditionsLine(entry: entry, showsSnowName: true)
 
       ForEach(Array(domains.enumerated()), id: \.element) { index, domain in
         if index > 0 { Divider() }
-        WaxSection(entry: entry, domain: domain, isOnly: domains.count == 1)
+        WaxSection(
+          entry: entry, domain: domain, isOnly: domains.count == 1,
+          iconHeight: iconHeight(isOnly: domains.count == 1))
+      }
+
+      if !entry.hours.isEmpty {
+        HoursTable(entry: entry, domains: domains, ribbonHeight: 17)
       }
     }
     .foregroundStyle(.primary)
@@ -481,6 +607,8 @@ private struct WaxSection: View {
   /// True when the section has the whole widget to itself.
   let isOnly: Bool
   var iconHeight: CGFloat?
+
+  @Environment(\.widgetFamily) private var family
 
   var body: some View {
     let iconHeight = self.iconHeight ?? (isOnly ? 176 : 112)
@@ -502,12 +630,13 @@ private struct WaxSection: View {
           }
 
           PickBadges(entry: entry, pick: pick, top: top, linksToDetail: true)
+          NextLine(verdict: pick.verdict)
 
           if isOnly, let prep = pick.preparation, let base = prep.product {
             Link(destination: base.appURL) { PrepLine(advice: prep) }
           }
 
-          if !pick.alternatives.isEmpty {
+          if !pick.alternatives.isEmpty, isOnly || entry.hours.isEmpty || family != .systemLarge {
             VStack(alignment: .leading, spacing: 5) {
               Eyebrow(title: "Also works")
               AlternativesRow(products: pick.alternatives, iconHeight: isOnly ? 28 : 22, linksToDetail: true)
@@ -548,10 +677,14 @@ private struct ExtraLargeWaxView: View {
           }
           WaxSection(
             entry: entry, domain: domain, isOnly: domains.count == 1,
-            iconHeight: domains.count == 1 ? 190 : 148)
+            iconHeight: domains.count == 1 ? 170 : 130)
         }
       }
       .frame(maxHeight: .infinity)
+
+      if !entry.hours.isEmpty {
+        HoursTable(entry: entry, domains: domains, step: 1)
+      }
     }
     .foregroundStyle(.primary)
   }
@@ -562,11 +695,20 @@ private struct ExtraLargeWaxView: View {
 private struct InlineWaxView: View {
   let entry: WaxEntry
 
+  /// The coming change, when one wax is shown and there is one; it matters
+  /// more than the temperature, which the weather complication has anyway.
+  private var next: String? {
+    guard entry.choice != .both, let domain = entry.domains(roomForTwo: false).first,
+      let verdict = entry.pick(for: domain)?.verdict, case .changes = verdict
+    else { return nil }
+    return verdict.text
+  }
+
   var body: some View {
     let codes = entry.domains(roomForTwo: entry.choice == .both)
       .compactMap { entry.pick(for: $0)?.top?.product.code }
     let codeText = codes.isEmpty ? nil : codes.joined(separator: " / ")
-    let parts = [codeText, entry.temperatureDisplayText].compactMap { $0 }
+    let parts = [codeText, next ?? entry.temperatureDisplayText].compactMap { $0 }
     Label {
       if parts.isEmpty {
         Text("Widget_NoMatch")
@@ -667,8 +809,8 @@ private struct RectangularWaxView: View {
       }
 
       if domains.count == 1, let domain = domains.first, let pick = entry.pick(for: domain), let top = pick.top {
-        // The range as plain text: badges don't belong on the lock screen.
-        Text(verbatim: rangeLine(top: top, prep: pick.preparation))
+        // Plain text: badges don't belong on the lock screen.
+        Text(verbatim: nextLine(top: top, pick: pick))
           .font(.caption)
           .monospacedDigit()
           .lineLimit(1)
@@ -700,12 +842,85 @@ private struct RectangularWaxView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// "−8° → −3° · + KX20"
-  private func rangeLine(top: WaxRecommendation, prep: PreparationAdvice?) -> String {
+  /// "+ KX20 · V45 from 14", or the range when no hours are known.
+  private func nextLine(top: WaxRecommendation, pick: DomainPick) -> String {
+    let base = pick.preparation?.product.map { "+ \($0.code)" }
     let ends = entry.rangeEnds(top.matchedRange)
     let range = ends.to.map { "\(ends.from) → \($0)" } ?? ends.from
-    guard let base = prep?.product else { return range }
-    return "\(range) · + \(base.code)"
+    return [base, pick.verdict?.text ?? range].compactMap { $0 }.joined(separator: " · ")
+  }
+}
+
+// MARK: - Coming hours widget
+
+/// The day at a glance: the same table the large widget ends with, on its own.
+struct WaxHoursView: View {
+  let entry: WaxEntry
+
+  @Environment(\.widgetFamily) private var family
+
+  var body: some View {
+    content
+      .containerBackground(for: .widget) { WaxWidgetBackground(entry: entry) }
+      .widgetURL(entry.domains(roomForTwo: false).first.map(\.appURL))
+  }
+
+  @ViewBuilder
+  private var content: some View {
+    if entry.state != .ready || entry.hours.isEmpty {
+      WidgetMessage(state: entry.state == .ready ? .weatherUnavailable : entry.state, family: family)
+    } else if family == .accessoryRectangular {
+      columns
+    } else {
+      table
+    }
+  }
+
+  private var table: some View {
+    let domains = entry.domains(roomForTwo: true)
+    return VStack(alignment: .leading, spacing: 0) {
+      ConditionsLine(entry: entry, showsSnowName: true)
+      Spacer(minLength: 6)
+      HoursTable(entry: entry, domains: domains, ribbonHeight: domains.count == 1 ? 30 : 24)
+      Spacer(minLength: 6)
+      if let domain = domains.first {
+        NextLine(verdict: entry.pick(for: domain)?.verdict)
+      }
+    }
+  }
+
+  /// Four moments, three hours apart: time, temperature, wax.
+  private var columns: some View {
+    let domain = entry.domains(roomForTwo: false).first ?? .grip
+    let stretches = entry.pick(for: domain)?.stretches ?? []
+    let shown = stride(from: 0, to: entry.hours.count, by: 3).prefix(4).map { entry.hours[$0] }
+    // A grid, so a label that shrinks to fit doesn't lift its column.
+    return Grid(horizontalSpacing: 4, verticalSpacing: 1) {
+      GridRow {
+        ForEach(shown) { hour in
+          Text(verbatim: OutlookVerdict.hour(hour.date))
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+        }
+      }
+      GridRow {
+        ForEach(shown) { hour in
+          Text(verbatim: stretches.last { $0.from <= hour.date }?.product.code ?? "–")
+            .font(.system(.subheadline, design: .rounded).weight(.bold))
+            .widgetAccentable()
+        }
+      }
+      GridRow {
+        ForEach(shown) { hour in
+          Text(verbatim: entry.degreesText(hour))
+            .font(.caption2.weight(.medium))
+        }
+      }
+    }
+    .monospacedDigit()
+    .lineLimit(1)
+    .minimumScaleFactor(0.65)
   }
 }
 

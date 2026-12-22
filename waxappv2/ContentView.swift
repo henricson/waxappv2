@@ -4,6 +4,7 @@
 //
 
 import CoreLocation
+import AppIntents
 import SwiftUI
 
 struct ContentView: View {
@@ -49,6 +50,9 @@ struct ContentView: View {
     .onAppear {
       startConditionsEarly()
       Task { await storeManager.refreshAll() }
+      // Siri only knows waxes by name once it has been told them.
+      GetGripShortcuts.updateAppShortcutParameters()
+      Task(priority: .background) { await WaxSpotlight.indexIfNeeded() }
       publishWidgetState()
     }
     .onChange(of: scenePhase) { _, newPhase in

@@ -233,6 +233,55 @@ nonisolated enum PrintDetail {
   /// quickest way to tell one container from the next.
   static func showsText(height: CGFloat) -> Bool { height >= 56 }
   static func showsFineDetail(height: CGFloat) -> Bool { height >= 44 }
+  /// Colour names.
+  static func showsNames(height: CGFloat) -> Bool { height >= 84 }
+  /// Printed temperatures and other small type.
+  static func showsSmallPrint(height: CGFloat) -> Bool { height >= 130 }
+}
+
+/// A label printed on a round container: whatever `print` draws follows the
+/// curve, narrowing towards the sides and dipping with the rim.
+///
+/// One unit is the container's radius, with x = 0 at the front and y = 0 at
+/// `top`. All other values are fractions of the drawing.
+struct WrappedLabel: View {
+  var top: CGFloat
+  var radius: CGFloat
+  var rim: CGFloat
+  var print: (LabelPrinter) -> Void
+
+  var body: some View {
+    Canvas { context, size in
+      print(LabelPrinter(
+        context: context,
+        surface: .cylinder(
+          center: size.width / 2, top: top * size.height,
+          radius: radius * size.width, rim: rim * size.height, spin: 0)))
+    }
+    .accessibilityHidden(true)
+  }
+}
+
+extension LabelPrinter {
+  /// The Pro mountain ridge, wrapped: peaks across the front, filled down to
+  /// `bottom`.
+  func ridge(top: CGFloat, depth: CGFloat, bottom: CGFloat, isBackdrop: Bool = false) -> Path {
+    SwixRidge(top: 0, depth: depth / (bottom - top), isBackdrop: isBackdrop)
+      .path(in: CGRect(x: -1.62, y: top, width: 3.24, height: bottom - top))
+  }
+
+  /// "❄ -1/-7°C  ⬡ -3/-10°C": the range on new snow, then on old.
+  func temperatures(_ product: WaxProduct, y: CGFloat, color: Color, shift: CGFloat = 0) {
+    let printed = WaxPrint.temperatures(product)
+    let items: [(String, Path)] = [
+      printed.new.map { ($0, LabelPictogram.crystal) }, printed.old.map { ($0, LabelPictogram.oldSnow) },
+    ].compactMap { $0 }
+    for (index, item) in items.enumerated() {
+      let x = shift + (items.count == 1 ? 0 : (index == 0 ? -0.45 : 0.45))
+      pictogram(item.1, at: CGPoint(x: x - 0.32, y: y), size: 0.15, color: color)
+      text(item.0, .condensed, cap: 0.125, at: CGPoint(x: x + 0.07, y: y), color: color, maxWidth: 0.60)
+    }
+  }
 }
 
 /// The jagged mountain ridge that runs across every current Pro by Swix

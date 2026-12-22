@@ -10,9 +10,9 @@
 //            diagonal "X" in the second colour
 //            and a black knurled cap about half the tube's width.
 //  Swix KN:  "Nero" — a black tube with a big crossed X of two colours.
-//  Swix K:   universal klister in a silver tube with a red diagonal.
+//  Swix K:   universal klister in a silver tube with red and blue lines.
 //  Rode:     glossy tube in the grade colour, white crimp band, white cap,
-//            and a white label band with the blue snowflake badge.
+//            and a label band above the snowflake.
 //
 //  A 55–60 g tube is roughly three times as tall as it is wide.
 //
@@ -148,43 +148,54 @@ private struct KlisterTube<Print: View>: View {
   }
 }
 
-/// Code set up the tube the way Swix prints it, reading bottom to top.
-private struct TubeCode: View {
-  var code: String
-  var size: CGSize
-  var color: Color
-  var digitColor: Color? = nil
+/// A label wrapped round the tube, from the crimp down. `radius` is in
+/// fractions of the width; the shoulder comes at about 4.4 radii.
+private func tubeLabel(_ print: @escaping (LabelPrinter) -> Void) -> WrappedLabel {
+  WrappedLabel(top: 0.062, radius: 0.490, rim: 0.013, print: print)
+}
 
-  var body: some View {
-    let parts = PrintedCode.split(code)
-    PrintedCode(
-      letters: parts.letters, digits: parts.digits,
-      size: size.width * 0.40, letterColor: color, digitColor: digitColor, italic: true
-    )
-    .rotationEffect(.degrees(-90))
-    .position(x: size.width * 0.50, y: size.height * 0.30)
+extension LabelPrinter {
+  /// Code set up the tube the way Swix prints it, reading bottom to top.
+  fileprivate func tubeCode(_ code: String, y: CGFloat, x: CGFloat = 0, color: Color) {
+    text(
+      code, .condensed, cap: 0.62, at: CGPoint(x: x, y: y), color: color,
+      angle: .degrees(-90), slant: 0.12, maxWidth: 1.9)
+  }
+
+  /// The single range printed by the cap.
+  fileprivate func tubeTemperature(_ product: WaxProduct, y: CGFloat, color: Color) {
+    let printed = WaxPrint.temperatures(product)
+    guard let range = printed.old ?? printed.new else { return }
+    text(range, .small, cap: 0.19, at: CGPoint(x: 0, y: y), color: color, maxWidth: 1.2)
   }
 }
 
 // MARK: - Swix KX
 
 struct KlisterCanView: View {
-  /// Grade colour: the tube itself.
-  var bodyColor: Color
-  var labelColor: Color?
-  var code: String = ""
+  let product: WaxProduct
 
   var body: some View {
-    KlisterTube(tubeColor: bodyColor, crimpColor: bodyColor, capColor: Color(white: 0.10)) { size in
-      let accent = labelColor ?? .white.opacity(0.7)
-      ZStack(alignment: .topLeading) {
-        // The big X: a broad stroke rising to the right, crossed low down
-        // by a narrower one falling to the right.
-        DiagonalBand(left: 0.64, right: 0.30, thickness: 0.085).fill(accent)
-        DiagonalBand(left: 0.42, right: 0.66, thickness: 0.050).fill(accent)
+    let look = WaxPrint.kxTube(product.code)
+    KlisterTube(tubeColor: look.tube, crimpColor: look.tube, capColor: Color(white: 0.10)) { size in
+      tubeLabel { p in
+        // The big X: a broad stroke rising to the right, crossed by a
+        // narrower one. The broad one carries the colour name.
+        let middle = CGPoint(x: 0, y: 2.86)
+        let slope = Angle.degrees(-40)
+        p.fill(p.band(through: middle, angle: .degrees(40), thickness: 0.24, length: 6), look.cross)
+        p.fill(p.band(through: middle, angle: slope, thickness: 0.44, length: 6), look.cross)
 
         if PrintDetail.showsText(height: size.height) {
-          TubeCode(code: code, size: size, color: bodyColor.isLight ? .black.opacity(0.8) : .white, digitColor: accent)
+          p.tubeCode(product.code, y: 1.10, color: look.ink)
+        }
+        if PrintDetail.showsNames(height: size.height), let name = WaxPrint.name(product) {
+          p.text(
+            name, .small, cap: 0.20, at: middle, color: look.cross.contrastingTextColor == .black ? .black.opacity(0.75) : .white,
+            angle: slope, maxWidth: 1.75)
+        }
+        if PrintDetail.showsSmallPrint(height: size.height) {
+          p.tubeTemperature(product, y: 4.16, color: look.ink)
         }
       }
     }
@@ -194,20 +205,26 @@ struct KlisterCanView: View {
 // MARK: - Swix KN Nero
 
 struct KlisterNeroView: View {
-  var accentColor: Color
-  var code: String = ""
-
-  static let crossBlue = Color(red: 0.24, green: 0.45, blue: 0.88)
+  let product: WaxProduct
 
   var body: some View {
+    let look = WaxPrint.neroTube(product.code)
     KlisterTube(tubeColor: Color(white: 0.09), crimpColor: Color(white: 0.12), capColor: Color(white: 0.09)) { size in
-      ZStack(alignment: .topLeading) {
-        DiagonalBand(left: 0.68, right: 0.40, thickness: 0.045).fill(Self.crossBlue)
-        DiagonalBand(left: 0.40, right: 0.68, thickness: 0.045).fill(accentColor)
-
+      tubeLabel { p in
+        // Each stroke of the X is three parallel lines.
+        let isSmall = !PrintDetail.showsNames(height: size.height)
+        for (color, angle) in [(look.rising, -44.0), (look.falling, 44.0)] {
+          let turn = Angle.degrees(angle)
+          for lane in isSmall ? [0] : [-1, 0, 1] as [CGFloat] {
+            let point = CGPoint(x: -sin(turn.radians) * lane * 0.15, y: 2.96 + cos(turn.radians) * lane * 0.15)
+            p.fill(p.band(through: point, angle: turn, thickness: isSmall ? 0.26 : 0.085, length: 6), color)
+          }
+        }
         if PrintDetail.showsText(height: size.height) {
-          TubeCode(code: code, size: size, color: .white, digitColor: accentColor)
-            .offset(y: -size.height * 0.04)
+          p.tubeCode(product.code, y: 1.06, color: WaxPrint.NeroTube.ink)
+        }
+        if PrintDetail.showsSmallPrint(height: size.height) {
+          p.tubeTemperature(product, y: 4.16, color: .white.opacity(0.85))
         }
       }
     }
@@ -217,24 +234,32 @@ struct KlisterNeroView: View {
 // MARK: - Swix K universal
 
 struct KlisterUniversalView: View {
-  var stripeColor: Color?
-  var code: String = ""
-
-  static let swixRed = Color(red: 0.84, green: 0.15, blue: 0.17)
-  private let silver = Color(red: 0.80, green: 0.82, blue: 0.85)
+  let product: WaxProduct
 
   var body: some View {
+    let silver = WaxPrint.universalFoil(product.code)
     KlisterTube(tubeColor: silver, crimpColor: silver, capColor: Color(white: 0.10)) { size in
-      ZStack(alignment: .topLeading) {
-        // Brushed aluminium.
-        LinearGradient(
-          colors: [.white.opacity(0.0), .white.opacity(0.45), .white.opacity(0.0)],
-          startPoint: .top, endPoint: .bottom)
-        DiagonalBand(left: 0.60, right: 0.28, thickness: 0.070).fill(Self.swixRed)
-
+      tubeLabel { p in
+        // Red, blue, red lines that zigzag once on their way down.
+        let isSmall = !PrintDetail.showsNames(height: size.height)
+        let lines: [(CGFloat, Color)] = [(-0.13, WaxPrint.universalRed), (0, WaxPrint.universalBlue), (0.13, WaxPrint.universalRed)]
+        for (offset, color) in lines {
+          var line = Path()
+          line.addLines([
+            CGPoint(x: -0.70 + offset, y: -0.1), CGPoint(x: -0.70 + offset, y: 0.70),
+            CGPoint(x: -0.48 + offset, y: 0.95), CGPoint(x: -0.70 + offset, y: 1.20),
+            CGPoint(x: -0.48 + offset, y: 1.45), CGPoint(x: -0.70 + offset, y: 1.70),
+            CGPoint(x: -0.70 + offset, y: 5.2),
+          ])
+          p.stroke(line, color, width: isSmall ? 0.12 : 0.075)
+        }
         if PrintDetail.showsText(height: size.height) {
-          TubeCode(code: code, size: size, color: Self.swixRed)
-            .offset(y: size.height * 0.06)
+          p.tubeCode(product.code, y: isSmall ? 2.5 : 3.05, x: 0.24, color: WaxPrint.universalRed)
+        }
+        if PrintDetail.showsNames(height: size.height), let name = WaxPrint.name(product) {
+          p.text(
+            name, .small, cap: 0.24, at: CGPoint(x: 0.24, y: 1.15), color: WaxPrint.universalBlue,
+            angle: .degrees(-90), maxWidth: 1.6)
         }
       }
     }
@@ -244,36 +269,33 @@ struct KlisterUniversalView: View {
 // MARK: - Rode klister
 
 struct RodeKlisterView: View {
-  var gradeColor: Color
-  var accentColor: Color?
-  var code: String = ""
+  let product: WaxProduct
 
   var body: some View {
+    let look = WaxPrint.rodeTube(product.code)
     KlisterTube(
-      tubeColor: gradeColor, crimpColor: Color(white: 0.96), capColor: Color(white: 0.96),
+      tubeColor: look.body, crimpColor: look.crimp, capColor: Color(white: 0.96),
       aspect: 0.29, glossy: true
     ) { size in
-      ZStack(alignment: .topLeading) {
-        // White crimp band runs a little way down the tube.
-        Rectangle().fill(Color(white: 0.96))
-          .frame(width: size.width, height: size.height * 0.090)
+      tubeLabel { p in
+        // The crimp's band runs a little way down the tube.
+        p.fill(p.rect(x: -1.7...1.7, y: -0.2...0.22), look.crimp)
 
-        // Label band: "klister" and the colour name.
-        Rectangle().fill(Color(white: 0.97))
-          .frame(width: size.width, height: size.height * 0.120)
-          .offset(y: size.height * 0.380)
-
-        // The big Rode snowflake, printed straight onto the tube.
-        Image(systemName: "snowflake")
-          .font(.system(size: size.width * 0.78, weight: .bold))
-          .foregroundStyle(gradeColor.isLight ? RodeCanGraphic.snowflakeBlue : .white.opacity(0.9))
-          .position(x: size.width * 0.5, y: size.height * 0.655)
-
+        // Label band: the code, and the colour name under it.
+        let hasName = PrintDetail.showsNames(height: size.height)
+        p.fill(p.rect(x: -1.7...1.7, y: (hasName ? 1.30 : 1.75)...2.62), look.label)
         if PrintDetail.showsText(height: size.height) {
-          Text(verbatim: code)
-            .font(.system(size: size.width * 0.26, weight: .bold).width(.condensed))
-            .foregroundStyle(RodeCanGraphic.rodeRed)
-            .position(x: size.width * 0.5, y: size.height * 0.440)
+          p.text(
+            product.code, .condensed, cap: hasName ? 0.50 : 0.46, at: CGPoint(x: 0, y: hasName ? 1.76 : 2.18),
+            color: look.ink, maxWidth: 1.5)
+        }
+        if hasName, let name = WaxPrint.name(product) {
+          p.text(name, .small, cap: 0.17, at: CGPoint(x: 0, y: 2.32), color: look.ink, maxWidth: 1.5)
+        }
+
+        p.pictogram(LabelPictogram.snowflake(weight: 0.17), at: CGPoint(x: 0, y: 3.62), size: 0.66, color: look.flake)
+        if PrintDetail.showsSmallPrint(height: size.height) {
+          p.tubeTemperature(product, y: 0.74, color: look.body.isLight ? .black.opacity(0.75) : .white)
         }
       }
     }
@@ -283,12 +305,9 @@ struct RodeKlisterView: View {
 // MARK: - Preview
 
 #Preview("Klister") {
+  let ids = ["swix.KX75", "swix.KX45N", "swix.KN44", "swix.K21S", "rode.K40", "rode.K90"]
   HStack(alignment: .bottom, spacing: 18) {
-    KlisterCanView(bodyColor: Color(hex: "#D5452F")!, labelColor: Color(hex: "#EDCE86")!, code: "KX75")
-    KlisterCanView(bodyColor: Color(hex: "#773C89")!, labelColor: Color(hex: "#8FBDE4")!, code: "KX45N")
-    KlisterNeroView(accentColor: Color(hex: "#C27C76")!, code: "KN44")
-    KlisterUniversalView(stripeColor: Color(hex: "#8FA6CF")!, code: "K21S")
-    RodeKlisterView(gradeColor: Color(hex: "#C9342B")!, code: "K40")
+    ForEach(ids.compactMap(WaxCatalog.product(withID:))) { WaxIcon(product: $0) }
   }
   .frame(height: 240)
   .padding()

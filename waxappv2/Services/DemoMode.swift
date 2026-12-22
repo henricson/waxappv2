@@ -147,6 +147,21 @@ enum DemoMode {
       )
     }
   }
+
+  /// The hours ahead: a mild afternoon that takes the wax a step warmer,
+  /// then a colder evening.
+  static func weatherForecast(now: Date = Date()) -> [WeatherDataPointModel] {
+    let base = Calendar.current.dateInterval(of: .hour, for: now)?.end ?? now
+    return (0..<WaxOutlook.fetchHours).map { hour in
+      let start = base.addingTimeInterval(Double(hour) * 3600)
+      let rise = 5.0 * sin(Double(hour + 1) / 11.0 * .pi)
+      return WeatherDataPointModel(
+        start: start, end: start.addingTimeInterval(3600),
+        averageAmountOfSnow: 0, averageAmountOfRain: 0,
+        averageTemperature: Double(temperature) + (hour < 22 ? rise : 0),
+        relativeHumidity: 0.82, windSpeed: 2.4, snowDepthCM: 48)
+    }
+  }
 }
 
 // MARK: - Provider
@@ -164,6 +179,6 @@ struct DemoWeatherProvider: WeatherProvider {
     in interval: DateInterval,
     granularity: WeatherGranularity
   ) async throws -> [WeatherDataPointModel] {
-    DemoMode.weatherHistory(now: interval.end)
+    DemoMode.weatherHistory() + DemoMode.weatherForecast()
   }
 }

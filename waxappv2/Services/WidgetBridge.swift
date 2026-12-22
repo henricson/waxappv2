@@ -41,6 +41,9 @@ enum WidgetBridge {
         else { return nil }
         return SharedConditions(
           place: place, date: .now, conditions: conditions)
+      },
+      lastOutlook: place.map { place in
+        weather.outlook.hours.map { SharedConditions(place: place, date: $0.date, conditions: $0.conditions) }
       }
     )
 

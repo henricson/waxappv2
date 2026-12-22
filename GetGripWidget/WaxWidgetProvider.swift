@@ -2,9 +2,9 @@
 //  WaxWidgetProvider.swift
 //  GetGripWidget
 //
-//  Builds a widget entry the same way the app builds its main screen: the
-//  user's own wax library from the App Group, ten days of hourly weather,
-//  the snow classifier, and the shared recommender.
+//  Builds the widget's timeline the same way the app builds its main screen:
+//  the user's own wax library from the App Group, ten days of weather behind
+//  and a day and a half ahead, the snow classifier, and the recommender.
 //
 
 import CoreLocation
@@ -18,6 +18,10 @@ struct DomainPick: Sendable {
   let top: WaxRecommendation?
   let alternatives: [WaxProduct]
   let preparation: PreparationAdvice?
+  /// Which wax to use when, over the coming hours.
+  let stretches: [WaxStretch]
+  /// When another wax takes over, or how long this one is good for.
+  let verdict: OutlookVerdict?
 }
 
 struct WaxEntry: TimelineEntry {
@@ -43,6 +47,8 @@ struct WaxEntry: TimelineEntry {
   let usesFahrenheit: Bool
   let grip: DomainPick?
   let glide: DomainPick?
+  /// The coming hours, this one first; empty when only now is known.
+  let hours: [OutlookHour]
 
   func pick(for domain: WaxDomain) -> DomainPick? {
     domain == .grip ? grip : glide
@@ -91,6 +97,16 @@ struct WaxEntry: TimelineEntry {
     temperatureC.map { Self.typographic(display.degreesOnlyString(fromCelsius: $0)) }
   }
 
+  /// "−3°" now, without the unit, for the smallest widget.
+  var degreesText: String? {
+    temperatureC.map { Self.typographic(display.degreesOnlyString(fromCelsius: $0)) }
+  }
+
+  /// "−3°" for one of the coming hours.
+  func degreesText(_ hour: OutlookHour) -> String {
+    Self.typographic(display.degreesOnlyString(fromCelsius: hour.conditions.temperatureC))
+  }
+
   private static func typographic(_ text: String) -> String {
     text.replacingOccurrences(of: "-", with: "\u{2212}")
   }
@@ -109,37 +125,43 @@ struct WaxWidgetProvider: AppIntentTimelineProvider {
   }
 
   func timeline(for configuration: WaxWidgetIntent, in context: Context) async -> Timeline<WaxEntry> {
-    let entry = await makeEntry(for: configuration)
+    let entries = await makeEntries(for: configuration)
     // Snow changes over hours, not minutes. Retry sooner after a failure.
-    let minutes = entry.state == .ready ? 60 : 20
+    let minutes = entries.first?.state == .ready ? 60 : 20
     let next = Date().addingTimeInterval(TimeInterval(minutes * 60))
-    return Timeline(entries: [entry], policy: .after(next))
+    return Timeline(entries: entries, policy: .after(next))
   }
 
-  // MARK: Building an entry
+  // MARK: Building entries
 
   private func makeEntry(for configuration: WaxWidgetIntent) async -> WaxEntry {
+    await makeEntries(for: configuration, count: 1)[0]
+  }
+
+  /// One entry an hour for the rest of the day, so the widget turns over to
+  /// the next wax on time even when the system refreshes it late. Never empty.
+  private func makeEntries(
+    for configuration: WaxWidgetIntent, count: Int = WaxOutlook.dayHours
+  ) async -> [WaxEntry] {
     let shared = SharedAppState.load() ?? .initial
 
-    func entry(
-      _ state: WaxEntry.State, place: String? = nil, conditions: WaxConditions? = nil
-    ) -> WaxEntry {
-      WaxEntry(
-        date: Date(), state: state, choice: configuration.waxChoice,
-        preferredDomain: shared.activeDomain, placeName: place,
-        temperatureC: conditions?.temperatureC, snowType: conditions?.snowType,
-        usesFahrenheit: shared.usesFahrenheit,
-        grip: conditions.map { pick(.grip, shared: shared, conditions: $0) },
-        glide: conditions.map { pick(.glide, shared: shared, conditions: $0) })
+    func message(_ state: WaxEntry.State, place: String? = nil) -> [WaxEntry] {
+      [
+        WaxEntry(
+          date: Date(), state: state, choice: configuration.waxChoice,
+          preferredDomain: shared.activeDomain, placeName: place,
+          temperatureC: nil, snowType: nil, usesFahrenheit: shared.usesFahrenheit,
+          grip: nil, glide: nil, hours: [])
+      ]
     }
 
-    guard shared.hasAccess else { return entry(.locked) }
+    guard shared.hasAccess else { return message(.locked) }
 
     let place: SharedPlace
     let placeSource: String
     switch configuration.locationMode {
     case .fixed:
-      guard let chosen = configuration.place else { return entry(.needsPlace) }
+      guard let chosen = configuration.place else { return message(.needsPlace) }
       place = chosen.sharedPlace
       placeSource = "fixed place"
     case .current:
@@ -148,55 +170,32 @@ struct WaxWidgetProvider: AppIntentTimelineProvider {
         WidgetDiagnostics(
           date: Date(), placeSource: "current location (authorized: \(manager.isAuthorizedForWidgetUpdates))",
           placeName: nil, weatherError: nil, usedAppWeather: false, result: "no location").save()
-        return entry(.needsLocation)
+        return message(.needsLocation)
       }
       place = current
       placeSource = manager.isAuthorizedForWidgetUpdates ? "current location" : "app's last place (widget has no location access)"
     }
 
-    let location = CLLocation(latitude: place.latitude, longitude: place.longitude)
-    let now = Date()
-    let interval = DateInterval(start: now.addingTimeInterval(-10 * 24 * 3600), end: now)
-    var diagnostics = WidgetDiagnostics(
-      date: now, placeSource: placeSource, placeName: place.name,
-      weatherError: nil, usedAppWeather: false, result: "")
-    defer { diagnostics.save() }
-
-    do {
-      let points = try await WeatherKitWeatherProviderFactory().makeProvider()
-        .data(for: location, in: interval, granularity: .hourly)
-      if let conditions = WeatherDigest(points: points, now: now).conditions {
-        diagnostics.result = "ok (\(points.count) hours)"
-        return entry(.ready, place: place.name, conditions: conditions)
-      }
-      diagnostics.weatherError = "WeatherKit returned no usable hours (\(points.count))"
-    } catch {
-      diagnostics.weatherError = String(describing: error)
+    let loaded = await OutlookLoader.load(for: place, shared: shared)
+    let result: String
+    if loaded.outlook.isEmpty {
+      result = shared.lastConditions == nil
+        ? "unavailable: the app has shared no weather yet"
+        : "unavailable: the app's weather is too old or for another place"
+    } else {
+      result = loaded.usedAppWeather ? "used the app's weather" : "ok (\(loaded.pointCount) hours)"
     }
+    WidgetDiagnostics(
+      date: Date(), placeSource: placeSource, placeName: place.name,
+      weatherError: loaded.error, usedAppWeather: loaded.usedAppWeather, result: result).save()
 
-    // The widget couldn't reach the weather; use what the app worked out,
-    // as long as it is recent and for the same spot.
-    if let cached = shared.lastConditions,
-      now.timeIntervalSince(cached.date) < 6 * 3600,
-      location.distance(from: CLLocation(latitude: cached.place.latitude, longitude: cached.place.longitude)) < 10_000
-    {
-      diagnostics.usedAppWeather = true
-      diagnostics.result = "used the app's weather"
-      return entry(.ready, place: cached.place.name, conditions: cached.conditions)
+    guard !loaded.outlook.isEmpty else { return message(.weatherUnavailable, place: place.name) }
+
+    return loaded.outlook.hours.prefix(count).map { hour in
+      WaxEntry(
+        hour: hour, outlook: loaded.outlook, choice: configuration.waxChoice,
+        placeName: place.name, shared: shared)
     }
-    diagnostics.result = shared.lastConditions == nil
-      ? "unavailable: the app has shared no weather yet"
-      : "unavailable: the app's weather is too old or for another place"
-    return entry(.weatherUnavailable, place: place.name)
-  }
-
-  private func pick(_ domain: WaxDomain, shared: SharedAppState, conditions: WaxConditions) -> DomainPick {
-    // The app's own rule, closest-match fallback included, so the widget
-    // never shows a blank where the app shows a wax.
-    let pick = WaxRecommender.pick(products: shared.visibleProducts(in: domain), conditions: conditions)
-    return DomainPick(
-      domain: domain, top: pick.top,
-      alternatives: pick.alternatives.map(\.product), preparation: pick.preparation)
   }
 
   /// The device's location when the user has allowed widgets to use it,
@@ -251,22 +250,48 @@ struct WaxWidgetProvider: AppIntentTimelineProvider {
   }
 }
 
-// MARK: - Sample
+// MARK: - Entry for an hour
 
 extension WaxEntry {
-  /// A plausible winter morning, for the gallery and placeholders.
-  static func sample(choice: WidgetWaxChoice) -> WaxEntry {
-    let conditions = WaxConditions(temperatureC: -6, snowType: .fineGrained)
+  /// The entry shown from `hour` on, looking half a day ahead from there.
+  init(
+    hour: OutlookHour, outlook: WaxOutlook, choice: WidgetWaxChoice,
+    placeName: String, shared: SharedAppState
+  ) {
+    let ahead = outlook.from(hour.date).first(WaxOutlook.dayHours)
+
     func pick(_ domain: WaxDomain) -> DomainPick {
-      let products = SharedAppState.initial.visibleProducts(in: domain)
-      let pick = WaxRecommender.pick(products: products, conditions: conditions)
+      let products = shared.visibleProducts(in: domain)
+      // The app's own rule, closest-match fallback included, so the widget
+      // never shows a blank where the app shows a wax.
+      let pick = WaxRecommender.pick(products: products, conditions: hour.conditions)
       return DomainPick(
         domain: domain, top: pick.top,
-        alternatives: pick.alternatives.prefix(3).map(\.product), preparation: pick.preparation)
+        alternatives: pick.alternatives.map(\.product), preparation: pick.preparation,
+        stretches: ahead.stretches(products: products), verdict: ahead.verdict(products: products))
     }
+
+    self.init(
+      date: hour.date, state: .ready, choice: choice, preferredDomain: shared.activeDomain,
+      placeName: placeName, temperatureC: hour.conditions.temperatureC,
+      snowType: hour.conditions.snowType, usesFahrenheit: shared.usesFahrenheit,
+      grip: pick(.grip), glide: pick(.glide), hours: ahead.hours.count > 1 ? ahead.hours : [])
+  }
+
+  /// A plausible winter morning that turns milder, for the gallery and
+  /// placeholders.
+  static func sample(choice: WidgetWaxChoice) -> WaxEntry {
+    let morning = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: .now) ?? .now
+    let temperatures = [-8, -7, -6, -5, -3, -2, -2, -3, -5, -6, -7, -8]
+    let outlook = WaxOutlook(
+      hours: temperatures.enumerated().map { index, temperature in
+        OutlookHour(
+          date: morning.addingTimeInterval(Double(index) * 3600),
+          conditions: WaxConditions(temperatureC: temperature, snowType: .fineGrained))
+      })
+    var shared = SharedAppState.initial
+    shared.usesFahrenheit = TemperaturePreference.currentUnit() == .fahrenheit
     return WaxEntry(
-      date: Date(), state: .ready, choice: choice, preferredDomain: .grip,
-      placeName: "Holmenkollen", temperatureC: -6, snowType: .fineGrained,
-      usesFahrenheit: false, grip: pick(.grip), glide: pick(.glide))
+      hour: outlook.hours[0], outlook: outlook, choice: choice, placeName: "Holmenkollen", shared: shared)
   }
 }

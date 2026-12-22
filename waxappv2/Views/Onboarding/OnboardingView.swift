@@ -517,9 +517,34 @@ private struct AccessPage: View {
         : String(localized: "Get started for free"),
       subtitle: subtitle
     ) {
-      WaxShelf(products: shelf, height: 220)
-        .frame(maxWidth: .infinity)
+      VStack(spacing: 32) {
+        WaxShelf(products: shelf, height: 200)
+          .frame(maxWidth: .infinity)
+
+        // Where to find the answer once the app is closed.
+        VStack(alignment: .leading, spacing: 14) {
+          tip("widget.small", String(localized: "Onboarding_Tip_Widget"))
+          if SiriAvailability.speaksAppLanguage {
+            tip("mic.fill", String(localized: "Onboarding_Tip_Siri"))
+          }
+        }
+        .frame(maxWidth: 440)
+      }
     }
+  }
+
+  private func tip(_ symbol: String, _ text: String) -> some View {
+    HStack(alignment: .center, spacing: 14) {
+      Image(systemName: symbol)
+        .font(.title3)
+        .foregroundStyle(.tint)
+        .frame(width: 30)
+      Text(verbatim: text)
+        .font(.subheadline)
+        .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+    }
+    .accessibilityElement(children: .combine)
   }
 
   /// The user's own kit, so the last thing they see is what they picked.
@@ -541,12 +566,13 @@ private struct OnboardingScaffold<Content: View>: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      if scrollsContent {
-        // Selection pages lead with the copy, then scroll the list.
-        titleBlock
-          .padding(.top, 8)
-          .padding(.bottom, 18)
+      // Every page opens with its title in the same place, so the eye does
+      // not have to look for it when the pages turn.
+      titleBlock
+        .padding(.top, 8)
+        .padding(.bottom, 18)
 
+      if scrollsContent {
         ScrollView {
           content
             .padding(.horizontal, 24)
@@ -555,17 +581,10 @@ private struct OnboardingScaffold<Content: View>: View {
         .scrollIndicators(.hidden)
         .scrollEdgeEffectStyle(.soft, for: .top)
       } else {
-        // Story pages lead with the artwork, as Apple's own onboarding does.
-        Spacer(minLength: 12)
-
         content
           .padding(.horizontal, 24)
           .frame(maxHeight: .infinity)
-
-        Spacer(minLength: 16)
-
-        titleBlock
-          .padding(.bottom, 24)
+          .padding(.bottom, 12)
       }
     }
   }

@@ -53,7 +53,7 @@ nonisolated struct WeatherDigest: Sendable {
   }
 
   func snowType(at temperature: Double) -> SnowType {
-    SnowTypeClassifier.classify(currentTemperature: temperature, weatherDataPoints: points)
+    SnowTypeClassifier.classify(currentTemperature: temperature, weatherDataPoints: points, now: now)
   }
 
   /// Conditions for the recommender, straight from the weather.

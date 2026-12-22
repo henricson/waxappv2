@@ -38,6 +38,8 @@ nonisolated struct SharedAppState: Codable, Sendable, Equatable {
   /// The conditions the app last worked out from the weather, so a widget
   /// that can't reach the weather itself still has something true to show.
   var lastConditions: SharedConditions? = nil
+  /// The hours after that, for the same reason.
+  var lastOutlook: [SharedConditions]? = nil
 
   private static let key = "shared.appState.v1"
 

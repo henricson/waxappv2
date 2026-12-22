@@ -1,3 +1,8 @@
+• Tulevat tunnit: näe, mikä voide sopii tunti tunnilta ja milloin vaihtaa – sovelluksessa sekä uusissa Koti-valikon ja lukitun näytön widgeteissä
+• Näin voitelet sukset: vaiheittainen opas päivän lumelle, vain pito tai luisto ja pito
+• Kysy Siriltä ”Miten voitelen sukset GetGripillä?” tai mitä voidetta käyttää
+• Uudelleen piirretyt purkit, tuubit ja pakkaukset oikeissa väreissä
+• Selkeämpi päänäyttö: näe, mihin oloihin suositus on tehty ja miten se muuttuu, kun kokeilet muita olosuhteita
 • Voiteen lisätiedot: napauta mitä tahansa voidetta – suosituksesta, kaaviosta, voidevalikoimasta tai widgeteistä – nähdäksesi lämpötila-alueet lumityypeittäin ja vaiheittaiset levitysohjeet
 • Mukautuva asettelu iPadille ja leveämmille näytöille
 • Parannetut Koti- ja Lukitusnäytön widgetit, mukaan lukien iPadin Extra Large -koko ja lukitusnäytön lämpötila-aluemittari
