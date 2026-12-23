@@ -59,7 +59,7 @@ LOCALES = {
 # Each scene is assigned to one pose so there are zero duplicate screens (3 unfolded + 3 folded).
 DUO_SCENES_BY_DEVICE = {
     "duo-unfolded": {"01-grip", "05-glide", "07-map"},
-    "duo-folded": {"03-prep", "04-klister", "06-library"},
+    "duo-folded": {"04-klister", "06-library"},
 }
 DISPLAY_FOR_DEVICE = {
     "duo-folded": "primary",
@@ -73,7 +73,7 @@ CLOCK_HOUR = 9
 
 SETTLE_SECONDS = 5.5
 # Screens that open over the main one, or load something once they have.
-SLOW_SCENES = {"03-prep": 9.0, "06-library": 9.0, "07-map": 9.0}
+SLOW_SCENES = {"06-library": 9.0, "07-map": 9.0}
 # One widget reporting back doesn't mean its neighbours have redrawn.
 WIDGET_SETTLE_SECONDS = 20.0
 

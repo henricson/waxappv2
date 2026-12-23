@@ -1,3 +1,4 @@
+Uutta versiossa 1.2:
 • Tulevat tunnit: näe, mikä voide sopii tunti tunnilta ja milloin vaihtaa – sovelluksessa sekä uusissa Koti-valikon ja lukitun näytön widgeteissä
 • Näin voitelet sukset: vaiheittainen opas päivän lumelle, vain pito tai luisto ja pito
 • Kysy Siriltä ”Miten voitelen sukset GetGripillä?” tai mitä voidetta käyttää

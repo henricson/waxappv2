@@ -1,3 +1,4 @@
+Nytt i 1.2:
 • Timene fremover: se hvilken smøring som passer time for time og når du bør bytte – i appen og i nye widgets på Hjem- og låseskjermen
 • Slik smører du skiene: steg-for-steg-guide for dagens snø, bare feste eller både glid og feste
 • Spør Siri «Hvordan smører jeg skiene med GetGrip?» eller hvilken smøring du skal bruke

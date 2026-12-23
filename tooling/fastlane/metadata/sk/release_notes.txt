@@ -1,3 +1,4 @@
+Novinky vo verzii 1.2:
 • Najbližšie hodiny: uvidíte, ktorý vosk sa hodí hodinu po hodine a kedy premazať – v aplikácii aj v nových widgetoch na ploche a zamknutej obrazovke
 • Ako namazať lyže: sprievodca krok za krokom pre dnešný sneh, len stúpanie alebo sklz aj stúpanie
 • Nové skratky: zistite dnešný vosk a prípravu lyží, aj v Spotlighte

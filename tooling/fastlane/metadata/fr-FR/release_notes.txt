@@ -1,3 +1,4 @@
+Nouveautés de la version 1.2 :
 • Prochaines heures : voyez quel fart convient heure par heure et quand en changer – dans l’app et dans de nouveaux widgets pour l’écran d’accueil et l’écran verrouillé
 • Comment farter vos skis : un guide étape par étape pour la neige du jour, retenue seule ou glisse et retenue
 • Demandez à Siri « Comment farter mes skis avec GetGrip ? » ou quel fart utiliser

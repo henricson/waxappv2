@@ -21,7 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from snow import from_above
+from winter_scene import landscape
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CAPTIONS = ROOT / "tooling/Marketing/captions/captions.json"
@@ -31,6 +31,8 @@ OUT_DUO = ROOT / "tooling/fastlane/screenshots-duo"
 ICON = ROOT / "tooling/Marketing/header/app-icon.png"
 CHROME_CACHE = pathlib.Path("/tmp/getgrip-device-chrome-v2")
 FONT = "/System/Library/Fonts/SFNS.ttf"
+CAPTION_FONT = "/System/Library/Fonts/Avenir Next.ttc"  # the typeface of iLende's store page
+CAPTION_FACE = {"title": "Bold", "text": "Medium"}
 JA_FONT_BOLD = "/System/Library/Fonts/ヒラギノ角ゴシック W7.ttc"
 JA_FONT_SEMIBOLD = "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc"
 JA_FONT_REGULAR = "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"
@@ -44,26 +46,40 @@ CANVAS = {
     "duo-unfolded": (2853, 2007),
 }
 
-# 6 unique scenes for iPhone Duo (3 unfolded + 3 folded, zero duplicate screens),
+# 5 unique scenes for iPhone Duo (3 unfolded + 2 folded, zero duplicate screens),
 # alternating poses so the product page showcases both displays without repeats.
 DUO_PLAN = [
     ("duo-unfolded", "01-grip"),
-    ("duo-folded", "03-prep"),
-    ("duo-unfolded", "05-glide"),
     ("duo-folded", "04-klister"),
-    ("duo-unfolded", "07-map"),
+    ("duo-unfolded", "05-glide"),
     ("duo-folded", "06-library"),
+    ("duo-unfolded", "07-map"),
 ]
 
-# iPhone and iPad slides lie on one long stretch of groomed snow (see snow.py),
-# so the ski track runs on from slide to slide, passing under the devices and
-# clear of the words.
+# iPhone and iPad slides lie on one long winter landscape seen from above (see
+# winter_scene.py): a trail winds from slide to slide between the spruces, passing
+# under the devices, with open snow behind the words.
 SNOW_CACHE = RAW / "scene"
-DEVICE_WIDTH = {"iphone": 0.80, "ipad": 0.76}
-DEVICE_TOP = {"iphone": 0.188, "ipad": 0.165}
-SNOW_SCALE = {"iphone": 4.4, "ipad": 5.6}  # pixels per centimetre
-INK = (16, 32, 62)
+DEVICE_WIDTH = {"iphone": 0.74, "ipad": 0.735}
+DEVICE_TOP = {"iphone": 0.2305, "ipad": 0.181}  # leaves the same margin below as at the sides
+TITLE_SIZE = {"iphone": 0.072, "ipad": 0.047}
+TEXT_SIZE = {"iphone": 0.039, "ipad": 0.0255}
+TEXT_WIDTH = {"iphone": 0.80, "ipad": 0.90}
+TEXT_LINES = {"iphone": 2, "ipad": 1}  # room set aside, so titles sit at the same height on every slide
+SCENE_SCALE = {"iphone": 70, "ipad": 100}  # pixels per metre
+SCENE_WORDS = {"iphone": (0.085, 0.045, 0.915, 0.235), "ipad": (0.060, 0.028, 0.940, 0.185)}  # kept open
+# One trail, in slides across and shares of the height down. It meets each edge between slides once.
+SCENE_TRAIL = [
+    (-0.40, 0.830), (0.00, 0.895), (0.32, 0.945), (0.75, 0.950), (1.25, 0.946), (1.60, 0.905), (1.88, 0.800),
+    (2.12, 0.690), (2.45, 0.615), (2.95, 0.590), (3.40, 0.605), (3.80, 0.670), (4.08, 0.780), (4.38, 0.900),
+    (4.75, 0.946), (5.30, 0.950), (5.75, 0.940), (6.40, 0.900)]
+# Skiers: near which point, in which track (1 heads right, -1 comes back) and in which outfit.
+SCENE_SKIERS = [
+    ((0.50, 0.95), 1, 0), ((0.76, 0.95), 1, 1), ((1.36, 0.94), 1, 3), ((1.93, 0.78), -1, 2),
+    ((3.93, 0.71), 1, 2), ((4.80, 0.946), 1, 1), ((5.42, 0.95), 1, 3)]
 
+INK = (16, 32, 62)
+INK_SOFT = (66, 82, 110)
 TOP = (14, 38, 78)
 BOTTOM = (44, 104, 189)
 CJK_NO_START = set("、。・！？：；）」』】ー〜…,.!?:;")
@@ -472,23 +488,39 @@ def frame_duo(device, raw_path, copy, shows_logo, locale="en-US"):
     return canvas.convert("RGB")
 
 
-def track_route(device, count):
-    """The track's knots across all slides: one long, slow bend that climbs
-    from low on the first slide to halfway up the last."""
-    w, h = CANVAS[device]
-    return [(w * x * count, h * y) for x, y in (
-        (-0.25, 1.02), (0.0, 0.90), (0.25, 0.775), (0.50, 0.68), (0.75, 0.60), (1.0, 0.49), (1.25, 0.34))]
+def scene_slide(device, slot):
+    return SNOW_CACHE / f"winter-{device}-{slot}.png"
 
 
-def snow_slide(job):
-    device, slot, count = job
+def render_scene(device, count, samples=128):
+    """The landscape behind a device's slides, cut into one picture per slide."""
     w, h = CANVAS[device]
-    target = SNOW_CACHE / f"snow-{device}-{slot}.png"
-    snow = from_above(
-        (w * count, h), track_route(device, count), SNOW_SCALE[device], window=((slot - 1) * w, 0, slot * w, h),
-        detail=0.55)
-    Image.fromarray(snow).save(target)
-    return target
+    size = (w * count, h)
+    at = lambda points: [(x * w, y * h) for x, y in points]
+    x0, y0, x1, y1 = SCENE_WORDS[device]
+    # What the device covers needs no light; stay well inside its round corners and shadow.
+    wide, top = w * DEVICE_WIDTH[device], h * DEVICE_TOP[device]
+    inset = 0.09 * wide
+    hidden = ((w - wide) / 2 + inset, top + inset, (w + wide) / 2 - inset, h - (w - wide) / 2 - inset)
+    slides = landscape(
+        SNOW_CACHE / "trace", size, SCENE_SCALE[device], [at(SCENE_TRAIL)],
+        clear=[((i + x0) * w, y0 * h, (i + x1) * w, y1 * h) for i in range(count)],
+        people=[((x * w, y * h), side, who) for (x, y), side, who in SCENE_SKIERS if x < count],
+        hares=[],
+        views={str(i + 1): (i * w, 0, w, h) for i in range(count)}, samples=samples, hidden=hidden)
+    for slot, picture in slides.items():
+        Image.fromarray(picture).save(scene_slide(device, slot), compress_level=3)
+
+
+def caption_font(size, role, locale):
+    """Avenir Next, bold for titles and medium for the small text; Hiragino for Japanese."""
+    if locale.startswith("ja"):
+        return ImageFont.truetype(JA_FONT_SEMIBOLD if role == "title" else JA_FONT_REGULAR, size)
+    for index in range(12):
+        face = ImageFont.truetype(CAPTION_FONT, size, index=index)
+        if face.getname()[1] == CAPTION_FACE[role]:
+            return face
+    raise SystemExit(f"Avenir Next has no {CAPTION_FACE[role]} face")
 
 
 def headline_size(device, headlines, locale):
@@ -496,23 +528,36 @@ def headline_size(device, headlines, locale):
     w = CANVAS[device][0]
     draw = ImageDraw.Draw(Image.new("L", (1, 1)))
     lines = [line for headline in headlines for line in headline.split("\n")]
-    size = int(w * (0.086 if device == "iphone" else 0.054))
-    while max(draw.textlength(t, font=font(size, "Semibold", locale=locale)) for t in lines) > w * 0.86:
+    size = int(w * TITLE_SIZE[device])
+    while max(draw.textlength(t, font=caption_font(size, "title", locale)) for t in lines) > w * 0.86:
         size -= 1
     return size
 
 
-def draw_caption(canvas, headline, size, bottom, locale):
-    """A plain two-line headline, centred above `bottom`."""
-    w, h = canvas.size
+def draw_caption(canvas, copy, size, device, bottom, locale):
+    """A two-line title with a small line or two of plain facts under it, centred above `bottom`."""
+    w, _ = canvas.size
     draw = ImageDraw.Draw(canvas)
-    lines = headline.split("\n")
-    face = font(size, "Semibold", locale=locale)
-    leading, cap = int(size * 1.18), int(size * 0.71)
-    y = int((bottom - cap - leading * (len(lines) - 1)) * 0.54) + cap
-    for text in lines:
-        draw.text((w / 2, y), text, font=face, fill=INK, anchor="ms")
-        y += leading
+    title, text = copy["headline"].split("\n"), copy["subhead"]
+    title_font = caption_font(size, "title", locale)
+    text_size = int(w * TEXT_SIZE[device])
+    text_font = caption_font(text_size, "text", locale)
+    # A line break in the copy is where two lines should split; one-line devices ignore it.
+    lines = text.split("\n") if TEXT_LINES[device] == 2 else [text.replace("\n", "" if locale == "ja" else " ")]
+    if len(lines) == 1:
+        lines = wrap(draw, lines[0], text_font, w * TEXT_WIDTH[device], locale=locale)
+
+    title_leading, text_leading = int(size * 1.20), int(text_size * 1.36)
+    cap, gap = int(size * 0.71), int(size * 1.10)
+    height = cap + title_leading * (len(title) - 1) + gap + text_leading * (TEXT_LINES[device] - 1)
+    y = int((bottom - height) * 0.54) + cap
+    for line in title:
+        draw.text((w / 2, y), line, font=title_font, fill=INK, anchor="ms")
+        y += title_leading
+    y += gap - title_leading
+    for line in lines:
+        draw.text((w / 2, y), line, font=text_font, fill=INK_SOFT, anchor="ms")
+        y += text_leading
 
 
 def frame(device, raw_path, copy, slot, shows_logo, locale="en-US", size=None):
@@ -521,9 +566,9 @@ def frame(device, raw_path, copy, slot, shows_logo, locale="en-US", size=None):
         return frame_duo(device, raw_path, copy, shows_logo, locale=locale)
 
     w, h = CANVAS[device]
-    canvas = Image.open(SNOW_CACHE / f"snow-{device}-{slot}.png").convert("RGBA")
+    canvas = Image.open(scene_slide(device, slot)).convert("RGBA")
     device_top = int(h * DEVICE_TOP[device])
-    draw_caption(canvas, copy["headline"], size, device_top, locale)
+    draw_caption(canvas, copy, size, device, device_top, locale)
 
     if device == "iphone":
         frame_img = chrome_asset("iphone_frame.png")
@@ -625,9 +670,10 @@ def main():
 
     ensure_chrome_assets()
     SNOW_CACHE.mkdir(parents=True, exist_ok=True)
+    for device in devices:
+        if not device.startswith("duo-"):
+            render_scene(device, len(slides))
     with ProcessPoolExecutor(max_workers=8) as pool:
-        list(pool.map(snow_slide, [
-            (d, slot, len(slides)) for d in devices if not d.startswith("duo-") for slot in range(1, len(slides) + 1)]))
         for line in pool.map(save_framed, plan(devices, slides)):
             print(line, flush=True)
 

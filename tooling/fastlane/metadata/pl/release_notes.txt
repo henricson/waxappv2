@@ -1,3 +1,4 @@
+Nowości w wersji 1.2:
 • Najbliższe godziny: zobacz, który smar pasuje w każdej godzinie i kiedy go zmienić – w aplikacji i w nowych widżetach na ekranie początkowym i blokady
 • Jak posmarować narty: przewodnik krok po kroku na dzisiejszy śnieg, tylko trzymanie albo poślizg i trzymanie
 • Nowe skróty: sprawdź smar dnia i przygotowanie nart, także w Spotlight

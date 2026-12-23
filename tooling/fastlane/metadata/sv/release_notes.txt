@@ -1,3 +1,4 @@
+Nytt i 1.2:
 • Kommande timmar: se vilken valla som passar timme för timme och när du bör byta – i appen och i nya widgetar på hem- och låsskärmen
 • Så vallar du skidorna: steg-för-steg-guide för dagens snö, bara fäste eller både glid och fäste
 • Fråga Siri ”Hur vallar jag skidorna med GetGrip?” eller vilken valla du ska använda

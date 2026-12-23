@@ -1,3 +1,4 @@
+New in 1.2:
 • Coming hours: see which wax suits each hour ahead and when to switch – in the app and in new Home and Lock Screen widgets
 • How to prep your skis: a step-by-step guide for today’s snow, grip only or glide and grip
 • Ask Siri “How do I prep my skis with GetGrip?” or which wax to use
